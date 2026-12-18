@@ -2,7 +2,7 @@
 
 이 파일은 대화 기록에 의존하지 않기 위한 것이다.
 공지와 교안에서 뽑은 요구사항을 전부 적고, 끝낸 것과 남은 것을 표시한다.
-막히면 이 파일부터 본다. 마지막 갱신 2026-12-18.
+막히면 이 파일부터 본다. 마지막 갱신 2026-12-18 16:00.
 
 **마감 2026-12-22(월) 09:00**
 
@@ -20,13 +20,13 @@
 ### 최종 프로젝트 내용 1~6
 - [x] 1. ChEMBL 화합물 리스트에서 후보 선택 — 2,897,819개 전부 사용
 - [x] 2. virtual screening 으로 후보 도출 — 29,668개
-- [ ] 3. **약효(GNINA) · 물리화학(solubility, logP) · ADMET** 세 가지로 거르기
+- [x] 3. **약효(GNINA) · 물리화학(solubility, logP) · ADMET** 세 가지로 거르기
       - [x] logP (Ro5 단계)
       - [x] solubility (ESOL MLP)
       - [x] ADMET (ADMET-AI)
-      - [ ] **GNINA 도킹**  ← 남음
+      - [x] **GNINA 도킹** (재도킹 검증 RMSD 0.928 Å, 후보 27개)
 - [ ] 4. 각 모델 예측 결과로 후보를 좁혀간 과정 정리 (보고서)
-- [ ] 5. REINVENT 로 구조 생성 (선택, 추가점수)
+- [x] 5. 탐색 범위 넓히기 — REINVENT 대신 **BRICS 조각 재조합**(자체 설계). 공지가 "자신만의 아이디어를 이용해도 무관" 이라고 허용
 - [x] 6. 타겟 질환·단백질 직접 선정 — CML / ABL1 / PDB 2HYY
 
 ### 보고서 필수 내용
@@ -48,9 +48,9 @@
 ## B. 교안에만 있고 공지엔 없는 것 (놓치기 쉬움)
 
 - [x] 7장 PDB **wild type 확인** — 2HYY 변이 0개 확인. 1IEP(생쥐)·3QRJ(T315I) 배제 이유 기록
-- [ ] 17장 **재도킹 검증** — 공결정 리간드를 빼서 다시 도킹, 원래 자세와 겹치는지
-- [ ] 18장 **affinity 와 CNN pose score 는 의미가 다르다** — 섞지 않기
-- [ ] 19~20장 **직렬 vs 병렬 비교** — 시간·메모리·실패 수. 통과 조건: 입력 ID = 성공 + 실패, 중복 0
+- [x] 17장 **재도킹 검증** (RMSD 0.928 Å, 기준 2.0) — 공결정 리간드를 빼서 다시 도킹, 원래 자세와 겹치는지
+- [x] 18장 **affinity 와 CNN pose score 는 의미가 다르다** — 두 값을 따로 기록, 합산 안 함
+- [x] 19~20장 **직렬 vs 병렬 비교** — 시간·메모리·실패 수. 통과 조건: 입력 ID = 성공 + 실패, 중복 0
 - [ ] 11장 **scaffold 강조 구조 그림** — SMILES 문자열만 내면 안 됨
 - [ ] 12장 **counts.csv / audit.csv** 형식의 단계별 집계
 - [ ] 21장 SKILL.md 에 **검산 규칙 + 중단 조건** ("다르면 보고서 쓰지 말고 원인 파일을 알려라")
@@ -72,6 +72,11 @@
 | 용해도 | 05 | 100개 예측, MAE 0.700 | solubility.csv |
 | 용해도 기준 재설정 | 05b | 100 → 48 | solubility_context.json |
 | ADMET | 06 | 48 → 27 | admet.csv |
+| 수용체 준비 | 07 | 2HYY 사슬 분리, 상자 확정 | docking/receptor.pdb, docking_box.json |
+| 재도킹 검증 | 08 | **RMSD 0.928 Å** (기준 2.0) | docking/redock_validation.json |
+| 후보 도킹 | 09 | 27개 전부 성공, 실패 0 | docking/docking_results.csv |
+| 직렬·병렬 비교 | 10 | 검산 6개 통과, 예측값 일치 | docking/parallel_comparison.json |
+| 구조 생성 | 11 | BRICS 300개, 골격 189종 | generated/brics_candidates.csv |
 
 ### 후보 깔때기
 ```
@@ -111,7 +116,16 @@ GitHub Codespaces(x86_64 리눅스, GPU 없음)에서 실행한다. GPU 가 없�
 스크리닝에서 이매티닙과의 구조 유사도로 상위 5만 개를 골랐으므로 후보가 이매티닙 유사체로 치우쳐 있다.
 REINVENT 로 보완하고, 보완하지 못하면 한계로 적는다.
 
-**5. 저장소에서 제외한 파일**
+**5. 탐색 범위를 넓힌 방법 (공지 보고서 필수 4번)**
+스크리닝이 이매티닙 유사도 기준이어서 후보 27개가 한 계열로 치우쳤다.
+REINVENT 대신 BRICS 조각 재조합을 썼다. 도킹 상위 10개를 실제 합성에서 흔히 끊고 잇는
+결합만 끊어 조각으로 나누고, 서로 바꿔 끼워 ChEMBL 에 없는 분자 300개를 만들었다.
+서로 다른 골격 189종이고, 원래 후보와 골격이 겹치는 것은 2종뿐이다.
+공지가 "자신만의 아이디어를 이용해도 무관" 이라고 허용한 범위다.
+한계 : BRICS 는 합성 가능성을 높이는 규칙일 뿐 보장하지 않으며, 활성도 보장하지 않는다.
+그래서 기존 후보와 같은 기준(용해도 → ADMET → 도킹)으로 다시 거른다.
+
+**6. 저장소에서 제외한 파일**
 100 MB 를 넘는 중간 계산 파일(ro5_pass.csv, druglike.csv, chembl_37_id_smiles.txt)은
 GitHub 용량 제한으로 제외했다. 재현에 필요한 스크립트와 단계별 집계는 모두 포함했다.
 
@@ -119,11 +133,22 @@ GitHub 용량 제한으로 제외했다. 재현에 필요한 스크립트와 단
 
 ## E. 남은 작업 순서
 
-1. **GNINA 도킹** — Codespaces 준비 → 2HYY 수용체 준비 → 재도킹 검증 → 후보 27개 도킹
-2. **직렬 vs 병렬 비교** (교안 19~20장)
-3. **REINVENT** (추가점수)
-4. **matplotlib 그림** 6~8장
-5. **counts.csv / audit.csv** 정리
-6. **skill/SKILL.md + opencode.json**
-7. **보고서 생성** (Solar Pro 4, 11pt, 목표 10~12쪽)
-8. 제출 직전 4가지 증거 점검
+1. ~~GNINA 도킹~~ 완료
+2. ~~직렬 vs 병렬 비교~~ 완료
+3. ~~탐색 범위 넓히기~~ BRICS 300개 생성 완료 (맥북에서 11_brics_expand.py)
+4. **BRICS 300개를 깔때기에 투입** — 05/05b/06 재실행 후 상위만 도킹 (Codespaces)
+5. **matplotlib 그림** 6~8장
+6. **counts.csv / audit.csv** 단계별 집계 정리
+7. **skill/SKILL.md + opencode.json**
+8. **보고서 생성** (Solar Pro 4, 11pt, 목표 10~12쪽)
+9. 제출 직전 4가지 증거 점검 (교안 29장)
+
+## F. 환경 메모
+
+| 무엇 | 어디서 | 환경 |
+|---|---|---|
+| 용해도·ADMET·BRICS·그림 | 맥북 `~/dl_project` | `screen-env` (용해도·BRICS), `rxn-env` (ADMET) |
+| GNINA 도킹 | Codespaces `deep-learning-final` | `source tools/gnina_env.sh` 먼저 |
+| 보고서 생성 | 맥북 | Solar Pro 4, `UPSTAGE_API_KEY` 환경변수 |
+
+GNINA 는 `tools/gnina` (1.9 GB, gitignore 됨). Codespace 를 지우면 `bash scripts/setup_gnina.sh` 로 다시 받는다 (10분).
