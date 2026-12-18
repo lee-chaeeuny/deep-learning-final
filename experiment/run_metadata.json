@@ -1,0 +1,33 @@
+{
+  "script": "02_screen.py",
+  "input_file": "chembl_37_id_smiles.txt",
+  "input_sha256_first_1MB": "8fc193d776105403b279c6bff95df0bd887aa2e4a94d4eec5b5bd64a42699cdb",
+  "sampling": "없음 (전체 행 처리). 교안 8장 '전부 계산해도 된다'에 따름",
+  "ro5_thresholds": {
+    "MW": 500.0,
+    "cLogP": 5.0,
+    "HBD": 5,
+    "HBA": 10
+  },
+  "max_violations": 1,
+  "similarity": {
+    "fingerprint": "Morgan radius=2, 2048 bit (ECFP4)",
+    "metric": "Tanimoto, 기준 화합물에 대한 최댓값",
+    "reference_file": "abl1_actives.smi",
+    "n_reference": 200,
+    "top_n_kept": 50000,
+    "cutoff_similarity": 0.3134
+  },
+  "scaffold_method": "RDKit MurckoScaffold.MurckoScaffoldSmiles",
+  "representatives_per_scaffold": 2,
+  "representative_rule": "유사도 내림차순으로 골격당 K개",
+  "deduplication": "canonical SMILES 기준",
+  "n_scaffold_empty_acyclic": 20958,
+  "scaffold_exception_first": null,
+  "versions": {
+    "python": "3.11.18",
+    "rdkit": "2026.09.3",
+    "platform": "macOS-15.7.4-arm64-arm-64bit"
+  },
+  "elapsed_sec": 226.4
+}

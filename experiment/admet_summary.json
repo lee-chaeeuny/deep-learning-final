@@ -1,0 +1,61 @@
+{
+  "model": "ADMET-AI (Chemprop multitask, DrugBank 승인 약 참조 포함)",
+  "rule": "위험 지표 5종에서 승인 약 대비 상위 10% 안이면 위반 1개, 위반 1개 이하만 남긴다",
+  "risk_endpoints": [
+    "hERG",
+    "DILI",
+    "AMES",
+    "ClinTox",
+    "Carcinogens_Lagunin"
+  ],
+  "reference_endpoints": [
+    "HIA_Hou",
+    "Bioavailability_Ma"
+  ],
+  "used_drugbank_percentile": true,
+  "n_candidates": 48,
+  "n_pass": 27,
+  "violation_distribution": {
+    "0": 6,
+    "2": 12,
+    "1": 21,
+    "3": 9
+  },
+  "imatinib_violations": 2,
+  "imatinib_detail": {
+    "hERG": {
+      "prob": 0.9845,
+      "drugbank_pct": 98.1,
+      "violation": 1
+    },
+    "DILI": {
+      "prob": 0.9122,
+      "drugbank_pct": 84.3,
+      "violation": 0
+    },
+    "AMES": {
+      "prob": 0.1832,
+      "drugbank_pct": 43.9,
+      "violation": 0
+    },
+    "ClinTox": {
+      "prob": 0.8687,
+      "drugbank_pct": 100.0,
+      "violation": 1
+    },
+    "Carcinogens_Lagunin": {
+      "prob": 0.1186,
+      "drugbank_pct": 36.6,
+      "violation": 0
+    },
+    "HIA_Hou": {
+      "prob": 0.9975
+    },
+    "Bioavailability_Ma": {
+      "prob": 0.831
+    }
+  },
+  "n_reference_actives": 300,
+  "reference_actives_pass_rate_pct": 59.7,
+  "limit": "ADMET 예측은 실험 측정이 아니며, 양성이 유해를 뜻하는지 흡수를 뜻하는지 지표마다 다르다. 여기서는 위험 지표만 탈락 근거로 썼다."
+}

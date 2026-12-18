@@ -1,0 +1,17 @@
+{
+ "library_size": 29668,
+ "removed_known": 622,
+ "candidates": 29046,
+ "ad_cutoff": 0.4,
+ "in_domain": 8320,
+ "out_of_domain": 20726,
+ "pred_min": 4.993,
+ "pred_median": 6.657,
+ "pred_max": 9.284,
+ "top100_pred_min": 8.518,
+ "top100_pred_max": 9.284,
+ "top100_sim_min": 0.4,
+ "top100_sim_max": 1.0,
+ "top100_unique_scaffolds": 100,
+ "seconds": 21.8
+}

@@ -1,0 +1,25 @@
+{
+  "target": {
+    "chembl_id": "CHEMBL1862",
+    "pref_name": "Tyrosine-protein kinase ABL1",
+    "organism": "Homo sapiens",
+    "target_type": "SINGLE PROTEIN"
+  },
+  "source": "ChEMBL REST API",
+  "standard_types": [
+    "IC50",
+    "Ki"
+  ],
+  "filters": "standard_units=nM, standard_relation='=', value>0",
+  "aggregation": "화합물별 pChEMBL 중앙값",
+  "active_threshold_pchembl": 6.0,
+  "n_raw_records": 7076,
+  "n_dropped": 1751,
+  "n_unique_compounds": 3047,
+  "n_active": 2438,
+  "n_inactive": 609,
+  "n_reference_for_similarity": 200,
+  "python": "3.11.18",
+  "fetched_at": "2026-12-17 19:41:37",
+  "elapsed_sec": 319.0
+}

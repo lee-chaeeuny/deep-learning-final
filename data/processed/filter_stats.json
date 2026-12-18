@@ -1,0 +1,18 @@
+{
+  "input_file": "chembl_37_id_smiles.txt",
+  "rules": {
+    "mw_max": 500.0,
+    "logp_max": 5.0,
+    "hbd_max": 5,
+    "hba_max": 10,
+    "tpsa_max": 140.0,
+    "rotb_max": 10,
+    "heavy_min": 12,
+    "rings_min": 1
+  },
+  "max_smiles_len": 150,
+  "step1_length_filter_passed": 2829017,
+  "step2_rdkit_parsed": 2829003,
+  "step3_druglike_passed": 1856747,
+  "elapsed_sec": 125.4
+}

@@ -1,0 +1,27 @@
+{
+ "seed": 20261217,
+ "n_compounds": 3047,
+ "results": {
+  "무작위 분할": {
+   "n_train": 2437,
+   "n_test": 306,
+   "test_scaffolds": 207,
+   "shared_scaffolds": 122,
+   "shared_ratio": 0.5894,
+   "MAE": 0.468,
+   "RMSE": 0.6196,
+   "R2": 0.8252
+  },
+  "골격 분할": {
+   "n_train": 2437,
+   "n_test": 306,
+   "test_scaffolds": 306,
+   "shared_scaffolds": 0,
+   "shared_ratio": 0.0,
+   "MAE": 0.7929,
+   "RMSE": 1.0095,
+   "R2": 0.2724
+  }
+ },
+ "seconds": 12.0
+}

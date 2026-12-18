@@ -1,0 +1,25 @@
+{
+  "question": "logS >= -4 기준이 ABL1 저해제 계열에 맞는가",
+  "model_mae": 0.7004,
+  "generic_cutoff": -4.0,
+  "known_actives_file": "data/raw/abl1_bioactivity.csv",
+  "n_known_actives_predicted": 3047,
+  "known_actives_median_logS": -5.224,
+  "known_actives_pass_rate_pct": 8.7,
+  "known_actives_percentiles": {
+    "10": -6.474,
+    "25": -5.867,
+    "50": -5.224,
+    "75": -4.678,
+    "90": -4.078
+  },
+  "imatinib_pred_logS": -5.575,
+  "imatinib_passes_generic_cutoff": false,
+  "candidates_median_logS": -5.275,
+  "candidates_pass_generic": 7,
+  "chemotype_cutoff": -5.224,
+  "chemotype_cutoff_rule": "기지 ABL1 활성 화합물 예측 logS 의 중앙값",
+  "candidates_pass_chemotype": 48,
+  "conclusion": "일반 기준 -4 는 경구 흡수를 전제로 한 범용 경험칙이다. ABL1 저해제 계열은 기지 활성 화합물조차 통과율이 낮아 이 기준으로 자르면 실제로 약이 된 물질까지 탈락한다. 따라서 -4 는 탈락 기준이 아니라 순위 참고로 쓰고, 계열 기준선으로 거른 뒤 도킹 단계에서 판정한다.",
+  "limit": "용해도 예측은 흡수 가능성의 한 지표일 뿐이며 제형으로 보완할 수 있다"
+}

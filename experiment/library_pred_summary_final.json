@@ -1,0 +1,13 @@
+{
+ "candidates_v2": 29046,
+ "excluded_identical": 5,
+ "ad_cutoff": 0.4,
+ "identical_cutoff": 0.99,
+ "eligible": 8315,
+ "top_n": 100,
+ "top_pred_min": 8.515,
+ "top_pred_max": 9.057,
+ "top_sim_min": 0.4,
+ "top_sim_max": 0.909,
+ "top_unique_scaffolds": 100
+}

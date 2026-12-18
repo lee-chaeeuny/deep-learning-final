@@ -1,0 +1,16 @@
+{
+ "library_size": 29668,
+ "parse_failed": 0,
+ "ad_cutoff": 0.4,
+ "in_domain": 8940,
+ "out_of_domain": 20728,
+ "pred_min": 4.993,
+ "pred_median": 6.668,
+ "pred_max": 10.381,
+ "top100_unique_scaffolds": 100,
+ "top100_pred_min": 9.178,
+ "top100_pred_max": 10.381,
+ "top100_sim_min": 0.754,
+ "top100_sim_max": 1.0,
+ "seconds": 21.2
+}
