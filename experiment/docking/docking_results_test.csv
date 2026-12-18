@@ -1,0 +1,3 @@
+﻿id,smiles,best_affinity,affinity_top_pose,best_cnn_pose_score,cnn_pose_score_top_pose,cnn_affinity_top_pose,n_modes,seconds
+CHEMBL3694400,COc1ccc(F)cc1-c1cc(NC(=O)C2CCCNC2)ncn1,-9.31,-6.95,0.807,0.807,6.12,5,31.7
+CHEMBL4078780,CCNC(=O)Nc1cc2cccc(C)c2cn1,-8.84,-8.84,0.9532,0.9532,6.084,5,17.3

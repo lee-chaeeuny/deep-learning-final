@@ -1,0 +1,27 @@
+{
+  "n_candidates": 12,
+  "exhaustiveness": 8,
+  "seed": 13,
+  "cpu_per_worker": 1,
+  "serial": {
+    "workers": 1,
+    "wall_seconds": 405.1,
+    "peak_child_rss_mb": 488.4,
+    "n_success": 12,
+    "n_failed": 0
+  },
+  "parallel": {
+    "workers": 2,
+    "wall_seconds": 317.0,
+    "peak_child_rss_mb": 488.4,
+    "n_success": 12,
+    "n_failed": 0
+  },
+  "speedup": 1.278,
+  "parallel_efficiency_pct": 63.9,
+  "tolerance": 0.01,
+  "n_mismatched": 0,
+  "mismatches": [],
+  "same_id_set": true,
+  "note": "이상적인 2배가 나오지 않는 이유는 3D 좌표 생성·파일 입출력·프로세스 시작처럼 병렬로 나눌 수 없는 부분이 있고, 두 작업자가 같은 디스크와 메모리를 함께 쓰기 때문이다. 속도만 빨라진 것은 성공이 아니며, 예측값이 같아야 한다."
+}

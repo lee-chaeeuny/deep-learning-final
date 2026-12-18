@@ -1,0 +1,22 @@
+{
+  "pdb_id": "2HYY",
+  "chain": "A",
+  "ligand": "STI",
+  "center_x": 14.878,
+  "center_y": 16.836,
+  "center_z": 17.241,
+  "size_x": 31.899,
+  "size_y": 29.566,
+  "size_z": 24.798,
+  "padding_A": 8.0,
+  "rule": "공결정 리간드의 실제 좌표 범위에 각 변 8 Å 여유",
+  "receptor_atoms": 2073,
+  "receptor_residues": 263,
+  "residue_range": [
+    235,
+    498
+  ],
+  "ligand_heavy_atoms": 37,
+  "excluded_waters": 200,
+  "excluded_hetatm": []
+}

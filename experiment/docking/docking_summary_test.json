@@ -1,0 +1,15 @@
+{
+  "n_input": 2,
+  "n_success": 2,
+  "n_failed": 0,
+  "failed": [],
+  "workers": 1,
+  "exhaustiveness": 8,
+  "cnn": "fast",
+  "seed": 13,
+  "cpu_per_worker": 1,
+  "wall_seconds": 49.0,
+  "sum_worker_seconds": 49.0,
+  "receptor": "2HYY chain A",
+  "note": "affinity(kcal/mol) 는 낮을수록, CNN pose score 는 높을수록 선호한다. 두 지표는 정의가 달라 더하지 않는다. 도킹 점수는 실험 결합력이 아니다."
+}
