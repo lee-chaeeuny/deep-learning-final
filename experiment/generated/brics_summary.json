@@ -1,0 +1,37 @@
+{
+  "method": "BRICS 분해 후 재조합 (RDKit)",
+  "why": "스크리닝이 이매티닙 유사도 기준이어서 후보가 한 계열로 치우쳤다. ChEMBL 밖의 구조를 만들어 탐색 범위를 넓힌다.",
+  "parents_from": "experiment/docking/docking_results.csv",
+  "n_parents": 10,
+  "parent_affinity_range": [
+    -11.03,
+    -10.27
+  ],
+  "n_fragments": 28,
+  "n_built_unique": 12000,
+  "filters": {
+    "MW": [
+      250.0,
+      600.0
+    ],
+    "maxDepth": 2,
+    "ro5_violations_max": 1,
+    "novel_vs": [
+      "data/raw/abl1_bioactivity.csv",
+      "data/raw/chembl_37_id_smiles.txt",
+      "experiment/library_top100_final.csv"
+    ],
+    "max_per_scaffold": 2
+  },
+  "dropped": {
+    "분자량": 21,
+    "Ro5": 0,
+    "이미 있는 구조": 0,
+    "골격 과다": 101
+  },
+  "n_kept": 300,
+  "n_new_scaffolds": 241,
+  "n_scaffolds_shared_with_parents": 0,
+  "seed": 13,
+  "limit": "BRICS 는 흔히 쓰는 결합만 끊고 잇지만, 만들어진 분자의 합성 가능성과 활성은 보장되지 않는다. 기존 후보와 같은 기준으로 다시 걸러야 한다."
+}
