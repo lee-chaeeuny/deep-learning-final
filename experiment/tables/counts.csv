@@ -1,0 +1,6 @@
+﻿단계,내용,남은 수,제거된 수,통과율,기준,근거 파일
+0,ChEMBL 전체,2921148,,,공지 기재 화합물 수,-
+3,활성 예측 상위 + 기지 화합물 제외,100,2921048,0.0%,ABL1 pChEMBL 회귀 예측 상위,library_top100_final.csv
+4,수용해도 선별,48,52,48.0%,기지 ABL1 활성 화합물 중앙값을 기준선으로,solubility.csv
+5,ADMET 위반 ≤ 1,27,21,56.2%,DrugBank 승인약 백분위 90% 초과를 위반으로,admet.csv
+6,도킹 성공,27,0,100.0%,"GNINA, 실패 0건",docking/docking_results.csv
