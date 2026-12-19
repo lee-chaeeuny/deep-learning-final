@@ -149,11 +149,17 @@ def main():
     rv = EXP / "docking" / "redock_validation.json"
     if rv.exists():
         d = json.loads(rv.read_text(encoding="utf-8"))
+        BAN = ("thresh", "cutoff", "criteri", "limit", "max", "기준")
         rms = next((v for k, v in d.items() if "rmsd" in k.lower()
                     and isinstance(v, (int, float)) and not isinstance(v, bool)
-                    and "thresh" not in k.lower()), None)
-        if rms is not None:
-            checks.append((f"재도킹 RMSD {rms} 가 적혀 있다", f"{rms}" in flat))
+                    and not any(b in k.lower() for b in BAN)), None)
+        cut = next((v for k, v in d.items()
+                    if isinstance(v, (int, float)) and not isinstance(v, bool)
+                    and any(b in k.lower() for b in BAN)), None)
+        if rms is not None and cut is not None and abs(rms - cut) < 1e-9:
+            checks.append(("재도킹 RMSD 측정값을 집었다 (기준값을 잘못 집음)", False))
+        elif rms is not None:
+            checks.append((f"재도킹 RMSD 측정값 {rms} 가 적혀 있다", f"{rms}" in flat))
 
     # ---------- 그림을 실제로 썼는가 ----------
     figs = sorted((EXP / "figures").glob("fig*.png"))
