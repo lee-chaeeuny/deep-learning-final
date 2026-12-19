@@ -6,6 +6,20 @@ description: ABL1(만성골수성백혈병) 가상 스크리닝 기말 보고서
 저장소 루트 기준으로 작업한다. 숫자를 새로 계산하지 않는다. 모든 수치는 experiment/ 안에
 이미 계산되어 있으므로 표를 그대로 옮긴다.
 
+## 0. 작성 모델과 호출 설정
+
+최종 보고서를 쓰는 모델은 **Solar Pro 4**다. 다른 모델로 초안을 만들지 않는다.
+
+| 항목 | 값 |
+| --- | --- |
+| 모델 | `solar-pro4` |
+| 엔드포인트 | `https://api.upstage.ai/v1/chat/completions` |
+| 실행 환경 | OpenCode. 저장소 루트의 `opencode.json` 이 `skills.paths` 를 `./skill` 로 둔다 |
+| API 키 | `/connect` 에만 입력한다. 스킬·GitHub·스크린샷에 넣지 않는다 |
+| `reasoning_effort` | `max` |
+
+이 스킬의 입력은 2만 토큰 이하이므로 분할하지 않는다.
+
 ## 1. 먼저 검산한다 (보고서보다 먼저)
 
 experiment/counts.csv 와 experiment/audit.csv 를 직접 읽는다.

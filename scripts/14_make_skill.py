@@ -9,7 +9,7 @@
 
 세 사본은 항상 같은 내용이어야 한다. 검산에서 직접 대조한다.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +22,20 @@ description: ABL1(만성골수성백혈병) 가상 스크리닝 기말 보고서
 
 저장소 루트 기준으로 작업한다. 숫자를 새로 계산하지 않는다. 모든 수치는 experiment/ 안에
 이미 계산되어 있으므로 표를 그대로 옮긴다.
+
+## 0. 작성 모델과 호출 설정
+
+최종 보고서를 쓰는 모델은 **Solar Pro 4**다. 다른 모델로 초안을 만들지 않는다.
+
+| 항목 | 값 |
+| --- | --- |
+| 모델 | `solar-pro4` |
+| 엔드포인트 | `https://api.upstage.ai/v1/chat/completions` |
+| 실행 환경 | OpenCode. 저장소 루트의 `opencode.json` 이 `skills.paths` 를 `./skill` 로 둔다 |
+| API 키 | `/connect` 에만 입력한다. 스킬·GitHub·스크린샷에 넣지 않는다 |
+| `reasoning_effort` | `max` |
+
+이 스킬의 입력은 2만 토큰 이하이므로 분할하지 않는다.
 
 ## 1. 먼저 검산한다 (보고서보다 먼저)
 
@@ -116,6 +130,10 @@ checks.append(("본문에 검산 규칙이 있다", "counts.csv" in body and "au
 checks.append(("보고서 필수 4항목이 모두 적혔다",
                all(k in body for k in ("질병과 타겟", "모델 선정", "최종 후보", "탐색 범위"))))
 checks.append(("11pt 와 쪽수 상한이 적혔다", "11pt" in body and "20쪽" in body))
+checks.append(("작성 모델과 엔드포인트가 적혔다",
+               "solar-pro4" in body and "api.upstage.ai" in body))
+checks.append(("API 키를 스킬에 적지 않았다",
+               not re.search(r"(sk-|up_[A-Za-z0-9]{12}|Bearer\s+[A-Za-z0-9]{12})", body)))
 checks.append(("파일 이름이 SKILL.md 다 (SKILL.md.txt 아님)",
                all(t.name == "SKILL.md" for t in targets)))
 try:
