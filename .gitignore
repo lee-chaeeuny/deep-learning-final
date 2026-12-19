@@ -7,3 +7,6 @@ data/raw/
 data/raw/chembl_37_id_smiles.txt
 experiment/ro5_pass.csv
 gnina
+
+~$*
+.DS_Store
