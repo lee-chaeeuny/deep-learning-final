@@ -1,0 +1,113 @@
+nohup: ignoring input
+후보 90개 · 작업자 2명 · exhaustiveness 8 · cnn fast · seed 13
+gnina tools/gnina
+
+  [1/90] BRICS0013          78.1초  affinity -10.89
+  [2/90] BRICS0003          71.5초  affinity -8.67
+  [3/90] BRICS0021          49.1초  affinity -9.67
+  [4/90] BRICS0071          53.1초  affinity -9.44
+  [5/90] BRICS0005          39.5초  affinity -7.13
+  [6/90] BRICS0001          44.9초  affinity -9.52
+  [7/90] BRICS0295          47.0초  affinity -10.56
+  [8/90] BRICS0197          42.2초  affinity -7.81
+  [9/90] BRICS0297          42.3초  affinity -10.25
+  [10/90] BRICS0146          50.7초  affinity -9.81
+  [11/90] BRICS0097          52.3초  affinity -8.14
+  [12/90] BRICS0296          33.7초  affinity -9.75
+  [13/90] BRICS0002          43.8초  affinity -9.60
+  [14/90] BRICS0022          46.4초  affinity -9.48
+  [15/90] BRICS0007          34.0초  affinity -9.43
+  [16/90] BRICS0184          36.8초  affinity -9.84
+  [17/90] BRICS0213          43.2초  affinity -10.21
+  [18/90] BRICS0175          35.6초  affinity -9.75
+  [19/90] BRICS0099          67.4초  affinity -8.59
+  [20/90] BRICS0152          66.5초  affinity -8.53
+  [21/90] BRICS0183          35.4초  affinity -9.32
+  [22/90] BRICS0218          40.5초  affinity -9.91
+  [23/90] BRICS0107          71.2초  affinity -8.75
+  [24/90] BRICS0181          41.2초  affinity -10.60
+  [25/90] BRICS0216          46.3초  affinity -10.54
+  [26/90] BRICS0020          48.9초  affinity -9.01
+  [27/90] BRICS0177          31.1초  affinity -9.88
+  [28/90] BRICS0018          50.9초  affinity -8.39
+  [29/90] BRICS0006          40.7초  affinity -9.48
+  [30/90] BRICS0008          41.8초  affinity -8.90
+  [31/90] BRICS0212          42.4초  affinity -9.96
+  [32/90] BRICS0210          46.0초  affinity -10.19
+  [33/90] BRICS0298          42.8초  affinity -10.09
+  [34/90] BRICS0251          63.4초  affinity -9.93
+  [35/90] BRICS0250          61.5초  affinity -8.29
+  [36/90] BRICS0178          35.0초  affinity -9.87
+  [37/90] BRICS0174          37.6초  affinity -9.60
+  [38/90] BRICS0176          38.2초  affinity -10.29
+  [39/90] BRICS0009          44.4초  affinity -10.73
+  [40/90] BRICS0173          37.6초  affinity -9.53
+  [41/90] BRICS0299          44.2초  affinity -10.88
+  [42/90] BRICS0300          44.4초  affinity -10.42
+  [43/90] BRICS0101          59.3초  affinity -9.30
+  [44/90] BRICS0249          56.9초  affinity -8.74
+  [45/90] BRICS0214          44.4초  affinity -10.50
+  [46/90] BRICS0215          44.2초  affinity -10.48
+  [47/90] BRICS0100          71.4초  affinity -9.15
+  [48/90] BRICS0148          73.6초  affinity -8.17
+  [49/90] BRICS0075          61.4초  affinity -10.26
+  [50/90] BRICS0290          52.5초  affinity -11.61
+  [51/90] BRICS0247          65.9초  affinity -9.88
+  [52/90] BRICS0102          68.0초  affinity -9.25
+  [53/90] BRICS0150          74.0초  affinity -9.29
+  [54/90] BRICS0186          48.3초  affinity -10.75
+  [55/90] BRICS0241          63.8초  affinity -10.07
+  [56/90] BRICS0284          51.3초  affinity -10.65
+  [57/90] BRICS0121          60.2초  affinity -7.41
+  [58/90] BRICS0243          63.5초  affinity -10.06
+  [59/90] BRICS0154          73.0초  affinity -9.52
+  [60/90] BRICS0109          67.1초  affinity -7.57
+  [61/90] BRICS0285          52.8초  affinity -11.64
+  [62/90] BRICS0282          49.4초  affinity -8.29
+  [63/90] BRICS0192          60.1초  affinity -9.71
+  [64/90] BRICS0236          57.3초  affinity -10.67
+  [65/90] BRICS0076          59.0초  affinity -10.67
+  [66/90] BRICS0078          63.3초  affinity -10.68
+  [67/90] BRICS0287          50.3초  affinity -10.54
+  [68/90] BRICS0156          61.7초  affinity -9.09
+  [69/90] BRICS0245          63.1초  affinity -9.79
+  [70/90] BRICS0274          41.7초  affinity -10.26
+  [71/90] BRICS0288          52.1초  affinity -11.11
+  [72/90] BRICS0090          60.6초  affinity -10.26
+  [73/90] BRICS0122          59.5초  affinity -9.88
+  [74/90] BRICS0286          59.9초  affinity -12.22
+  [75/90] BRICS0110          71.6초  affinity -10.60
+  [76/90] BRICS0155          67.1초  affinity -9.73
+  [77/90] BRICS0185          59.9초  affinity -9.62
+  [78/90] BRICS0231          55.1초  affinity -10.97
+  [79/90] BRICS0157          73.1초  affinity -9.71
+  [80/90] BRICS0112          74.7초  affinity -8.86
+  [81/90] BRICS0027          78.7초  affinity -11.44
+  [82/90] BRICS0053          70.9초  affinity -10.52
+  [83/90] BRICS0275          50.1초  affinity -10.38
+  [84/90] BRICS0277          53.2초  affinity -8.34
+  [85/90] BRICS0276          53.3초  affinity -10.63
+  [86/90] BRICS0273          53.3초  affinity -10.58
+  [87/90] BRICS0039          78.0초  affinity -13.12
+  [88/90] BRICS0168          88.0초  affinity -10.83
+  [89/90] BRICS0188          50.5초  affinity -10.71
+  [90/90] BRICS0233          44.8초  affinity -11.67
+
+전체 경과 2443.4초 · 작업자 시간 합 4875.5초
+성공 90 · 실패 0
+
+상위 5개 (affinity 낮은 순)
+  ID                affinity   CNN pose
+  BRICS0039           -13.12     0.5071
+  BRICS0286           -12.22     0.5635
+  BRICS0233           -11.67     0.6247
+  BRICS0285           -11.64     0.7842
+  BRICS0290           -11.61     0.6663
+
+검산
+  통과  입력 ID = 성공 + 실패
+  통과  중복 0개
+  통과  성공이 하나 이상
+
+저장 : experiment/docking/docking_results_brics.csv · experiment/docking/docking_summary_brics.json · experiment/docking/poses/
+검산 실패 0개
