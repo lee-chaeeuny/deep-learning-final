@@ -25,8 +25,8 @@ for fam in ("AppleGothic", "Apple SD Gothic Neo", "NanumGothic", "Malgun Gothic"
         break
     except Exception:
         continue
-plt.rcParams.update({"axes.unicode_minus": False, "figure.dpi": 150,
-                     "savefig.dpi": 150, "savefig.bbox": "tight",
+plt.rcParams.update({"axes.unicode_minus": False, "figure.dpi": 220,
+                     "savefig.dpi": 220, "savefig.bbox": "tight",
                      "axes.edgecolor": GRID, "axes.labelcolor": INK,
                      "xtick.color": INK2, "ytick.color": INK2,
                      "text.color": INK, "axes.titlesize": 11,
@@ -72,9 +72,54 @@ def main():
     E, O = Path(a.exp), Path(a.out)
     O.mkdir(parents=True, exist_ok=True)
 
-    made, skipped = [], []
+    made, skipped, overlaps = [], [], []
+
+    LOCS = ("upper left", "upper right", "lower right", "lower left",
+            "center left", "center right", "upper center", "lower center")
+
+    def _boxes(fig, ax):
+        fig.canvas.draw()
+        r = fig.canvas.get_renderer()
+        out = []
+        leg = ax.get_legend()
+        if leg is not None:
+            out.append(("범례", leg.get_window_extent(r)))
+        for t in ax.texts:
+            if t.get_text().strip():
+                try:
+                    out.append((t.get_text().strip().replace("\n", " ")[:16],
+                                t.get_window_extent(r)))
+                except Exception:
+                    pass
+        return out
+
+    def _clash(bs):
+        bad = []
+        for i in range(len(bs)):
+            for j in range(i + 1, len(bs)):
+                if bs[i][1].overlaps(bs[j][1]):
+                    bad.append(f"{bs[i][0]} ↔ {bs[j][0]}")
+        return bad
 
     def save(fig, name, note):
+        for ax in fig.axes:
+            if ax.get_legend() is None:
+                continue
+            handles, labels = ax.get_legend_handles_labels()
+            if not handles:
+                continue
+            best, best_bad = ax.get_legend()._loc, _clash(_boxes(fig, ax))
+            if best_bad:
+                for loc in LOCS:
+                    ax.legend(handles, labels, loc=loc)
+                    if not _clash(_boxes(fig, ax)):
+                        best_bad = []
+                        break
+                else:
+                    ax.legend(handles, labels, loc="upper right")
+                    best_bad = _clash(_boxes(fig, ax))
+            for b in best_bad:
+                overlaps.append(f"{name}: {b}")
         fig.savefig(O / name)
         plt.close(fig)
         made.append((name, note))
@@ -97,15 +142,28 @@ def main():
     print("그림 생성")
 
     # ---------- 1. 깔때기 ----------
+    # 숫자는 13_tables.py 가 실제 파일에서 센 값만 쓴다. 여기서 다시 계산하지 않는다.
     steps, vals = [], []
-    for label, v in [("ChEMBL 전체", 2897819), ("Ro5 위반 ≤1", 2500000),
-                     ("골격 다양성 확보", 29668),
-                     ("활성 예측 상위", len(top100) if top100 else None),
-                     ("용해도 통과", sum(1 for r in sol if r.get("keep_chemotype") == "1") if sol else None),
-                     ("ADMET 통과", len(adm) and sum(1 for r in adm if r.get("keep_admet") == "1")),
-                     ("도킹 성공", len(dock) if dock else None)]:
-        if v:
-            steps.append(label); vals.append(v)
+    counts_rows = rd(E / "tables/counts.csv")
+    if counts_rows:
+        def short(t):
+            t = t.split(" (")[0].strip()
+            return {"ChEMBL 배포 파일 전체": "ChEMBL 전체",
+                    "약물유사성 선별": "Ro5 위반 ≤ 1",
+                    "ABL1 저해제와 유사도 상위": "유사도 상위",
+                    "골격 다양성 확보": "골격 다양성 확보",
+                    "활성 예측 상위 + 기지 화합물 제외": "활성 예측 상위",
+                    "수용해도 계열 기준선": "용해도 통과",
+                    "수용해도 선별": "용해도 통과",
+                    "ADMET 위반 ≤ 1": "ADMET 통과",
+                    "도킹 성공": "도킹 성공"}.get(t, t)
+        for r in counts_rows:
+            lab = r.get("내용") or r.get("stage") or ""
+            raw = (r.get("남은 수") or "").replace(",", "").strip()
+            if lab and raw.isdigit():
+                steps.append(short(lab)); vals.append(int(raw))
+    else:
+        skipped.append("fig1 깔때기 (experiment/tables/counts.csv 가 없음 — 13_tables.py 를 먼저 돌리세요)")
     funnel_vals = list(vals)
     if len(steps) >= 4:
         fig, ax = plt.subplots(figsize=(6.4, 3.0))
@@ -129,20 +187,22 @@ def main():
         fig, ax = plt.subplots(figsize=(6.4, 3.0))
         bins = np.linspace(min(s1.min(), s2.min() if s2.size else s1.min()) - 0.3,
                            max(s1.max(), s2.max() if s2.size else s1.max()) + 0.3, 34)
-        ax.hist(s1, bins=bins, color=C1, alpha=0.85, label=f"ChEMBL 후보 {s1.size}개", zorder=3)
         if s2.size:
-            ax.hist(s2, bins=bins, color=C2, alpha=0.70, label=f"BRICS 생성 {s2.size}개", zorder=3)
+            ax.hist(s2, bins=bins, color=C2, alpha=0.75,
+                    label=f"BRICS 생성 {s2.size}개", zorder=3)
+        ax.hist(s1, bins=bins, histtype="step", color=C1, lw=1.8,
+                label=f"ChEMBL 후보 {s1.size}개", zorder=5)
         if solc:
             cut = solc.get("chemotype_cutoff")
             im = solc.get("imatinib_pred_logS")
             if cut is not None:
                 ax.axvline(cut, color=INK, lw=1.4, ls="--", zorder=4)
-                ax.text(cut, ax.get_ylim()[1] * 0.97, f" 계열 기준선 {cut}", fontsize=8,
-                        va="top", color=INK)
+                ax.text(cut, ax.get_ylim()[1] * 0.96, f" 계열 기준선 {cut}", fontsize=8,
+                        va="top", ha="left", rotation=90, color=INK)
             if im is not None:
                 ax.axvline(im, color=INK2, lw=1.2, ls=":", zorder=4)
-                ax.text(im, ax.get_ylim()[1] * 0.72, f" 이매티닙 {im}", fontsize=8,
-                        va="top", color=INK2)
+                ax.text(im, ax.get_ylim()[1] * 0.96, f" 이매티닙 {im}", fontsize=8,
+                        va="top", ha="left", rotation=90, color=INK2)
         ax.set_xlabel("예측 logS  (클수록 잘 녹는다)")
         ax.set_ylabel("화합물 수")
         ax.set_title("용해도 예측 분포와 기준선")
@@ -174,7 +234,8 @@ def main():
             ax.bar(x + w / 2, [d2.get(k, 0) / n2 * 100 for k in ks], w,
                    color=C2, label=f"BRICS 생성 {n2}개", zorder=3)
         ax.axvline(1.5, color=INK, lw=1.2, ls="--", zorder=4)
-        ax.text(1.55, ax.get_ylim()[1] * 0.95, "통과 기준\n위반 ≤ 1", fontsize=8,
+        ax.text(1.55, ax.get_ylim()[1] * 0.95, "통과 기준 · 위반 ≤ 1", fontsize=8,
+                rotation=90,
                 va="top", color=INK)
         iv = (admS or {}).get("imatinib_violations")
         if iv is not None:
@@ -199,14 +260,17 @@ def main():
         lo = min(a1.min(), a2.min() if a2.size else a1.min()) - 0.4
         hi = max(a1.max(), a2.max() if a2.size else a1.max()) + 0.4
         bins = np.linspace(lo, hi, 26)
-        ax.hist(a1, bins=bins, color=C1, alpha=0.85, label=f"ChEMBL 후보 {a1.size}개", zorder=3)
         if a2.size:
-            ax.hist(a2, bins=bins, color=C2, alpha=0.70, label=f"BRICS 생성 {a2.size}개", zorder=3)
+            ax.hist(a2, bins=bins, color=C2, alpha=0.75,
+                    label=f"BRICS 생성 {a2.size}개", zorder=3)
+        ax.hist(a1, bins=bins, histtype="step", color=C1, lw=1.8,
+                label=f"ChEMBL 후보 {a1.size}개", zorder=5)
         if redock and redock.get("top_pose_affinity") is not None:
             v = redock["top_pose_affinity"]
             ax.axvline(v, color=INK, lw=1.4, ls="--", zorder=4)
-            ax.text(v, ax.get_ylim()[1] * 0.97,
-                    f" 이매티닙 재도킹 {v:.2f}", fontsize=8, va="top", color=INK)
+            ax.text(v, ax.get_ylim()[1] * 0.96,
+                    f" 이매티닙 재도킹 {v:.2f}", fontsize=8, va="top", ha="left",
+                    rotation=90, color=INK)
         ax.set_xlabel("도킹 affinity (kcal/mol · 낮을수록 강하게 결합)")
         ax.set_ylabel("화합물 수")
         ax.set_title("도킹 결합 점수 분포")
@@ -359,8 +423,9 @@ def main():
         from rdkit import Chem
         from rdkit.Chem import Draw
         from rdkit.Chem.Scaffolds import MurckoScaffold as M
-        best = sorted([r for r in (dock or []) if r.get("smiles")],
-                      key=lambda r: float(r["best_affinity"]))[:6]
+        pool = [r for r in (dock or []) if r.get("smiles")] + \
+               [r for r in (dockb or []) if r.get("smiles")]
+        best = sorted(pool, key=lambda r: float(r["best_affinity"]))[:6]
         if best:
             mols, legs, hls = [], [], []
             for r in best:
@@ -368,18 +433,26 @@ def main():
                 if m is None:
                     continue
                 mols.append(m)
-                legs.append(f"{r['id']}  affinity {float(r['best_affinity']):.2f}")
+                aff = float(r["best_affinity"])
+                ha = m.GetNumHeavyAtoms()
+                le = -aff / ha if ha else float("nan")
+                legs.append(f"{r['id']}   affinity {aff:.2f}\n"
+                            f"무거운 원자 {ha}개 · LE {le:.3f}")
                 try:
                     sc = M.GetScaffoldForMol(m)
                     hls.append(list(m.GetSubstructMatch(sc)))
                 except Exception:
                     hls.append([])
-            img = Draw.MolsToGridImage(mols, molsPerRow=3, subImgSize=(330, 260),
+            img = Draw.MolsToGridImage(mols, molsPerRow=3, subImgSize=(330, 290),
                                        legends=legs, highlightAtomLists=hls,
                                        returnPNG=False)
             img.save(O / "fig9_top_structures.png")
-            made.append(("fig9_top_structures.png", f"상위 {len(mols)}개 · 골격 강조"))
-            print(f"  {'fig9_top_structures.png':34} 상위 {len(mols)}개 · 골격 강조")
+            nb = sum(1 for r in best if str(r.get("id", "")).upper().startswith("BRICS"))
+            has = [m.GetNumHeavyAtoms() for m in mols]
+            note = (f"상위 {len(mols)}개 (BRICS {nb}개 포함) · 골격 강조 · "
+                    f"무거운 원자 {min(has)}~{max(has)}개 · LE 병기")
+            made.append(("fig9_top_structures.png", note))
+            print(f"  {'fig9_top_structures.png':34} {note}")
         else:
             skipped.append("fig9 구조 그림")
     except Exception as e:
@@ -395,12 +468,21 @@ def main():
         print(f"  건너뜀 : {s}")
     mono = all(funnel_vals[i] >= funnel_vals[i + 1]
                for i in range(len(funnel_vals) - 1)) if len(funnel_vals) > 1 else True
+    cr = rd(E / "tables/counts.csv")
+    want = [int((r.get("남은 수") or "0").replace(",", ""))
+            for r in (cr or []) if (r.get("남은 수") or "").replace(",", "").isdigit()]
     chk = [("그림 6개 이상", len(made) >= 6),
+           ("글자끼리 겹치지 않는다", not overlaps),
+           ("깔때기 값이 counts.csv 와 정확히 같다", bool(want) and funnel_vals == want),
            ("깔때기가 단조 감소한다", mono),
            ("모든 파일이 비어 있지 않다",
             all((O / n).exists() and (O / n).stat().st_size > 5000 for n, _ in made)),
            ("깔때기 그림 있음", any(n.startswith("fig1") for n, _ in made)),
            ("구조 그림 있음", any(n.startswith("fig9") for n, _ in made))]
+    if overlaps:
+        print(f"\n글자 겹침 {len(overlaps)}건")
+        for o in overlaps:
+            print(f"  {o}")
     print("\n검산")
     bad = 0
     for n, ok in chk:
