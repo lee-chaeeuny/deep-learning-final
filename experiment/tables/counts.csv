@@ -1,6 +1,9 @@
 ﻿단계,내용,남은 수,제거된 수,통과율,기준,근거 파일
-0,ChEMBL 전체,2921148,,,공지 기재 화합물 수,-
-3,활성 예측 상위 + 기지 화합물 제외,100,2921048,0.0%,ABL1 pChEMBL 회귀 예측 상위,library_top100_final.csv
-4,수용해도 선별,48,52,48.0%,기지 ABL1 활성 화합물 중앙값을 기준선으로,solubility.csv
-5,ADMET 위반 ≤ 1,27,21,56.2%,DrugBank 승인약 백분위 90% 초과를 위반으로,admet.csv
-6,도킹 성공,27,0,100.0%,"GNINA, 실패 0건",docking/docking_results.csv
+0,ChEMBL 배포 파일 전체,2897819,,,교수님 배포 파일의 행 수,experiment/counts.csv
+1,약물유사성 선별 (Ro5 위반 ≤ 1),2501910,395909,86.3%,"Lipinski 규칙, 구조 해석 실패·중복 제외 포함",experiment/ro5_pass.csv
+2,ABL1 저해제와 유사도 상위,50000,2451910,2.0%,기지 활성 200개에 대한 Tanimoto 최댓값,experiment/counts.csv
+3,골격 다양성 확보 (골격당 2개),29668,20332,59.3%,Bemis-Murcko 골격,experiment/library_predictions_v2.csv
+4,활성 예측 상위 + 기지 화합물 제외,100,29568,0.3%,ABL1 pChEMBL 회귀 예측 상위,library_top100_final.csv
+5,수용해도 계열 기준선 (logS ≥ -5.224),48,52,48.0%,기지 ABL1 활성 화합물 중앙값을 기준선으로,solubility.csv
+6,ADMET 위반 ≤ 1,27,21,56.2%,DrugBank 승인약 백분위 90% 초과를 위반으로,admet.csv
+7,도킹 성공,27,0,100.0%,"GNINA, 실패 0건",docking/docking_results.csv

@@ -138,21 +138,45 @@ n_bsol = rows(EXP / "generated/solubility.csv")
 n_badm = rows(EXP / "generated/admet.csv")
 n_bdock = rows(EXP / "docking/docking_results_brics.csv")
 
-CHEMBL_TOTAL = 2921148   # 공지에 적힌 ChEMBL 화합물 수
-sol_cut = dig(sol_ctx, "cutoff", "threshold", "family_cutoff", "logS_cutoff")
+CHEMBL_ANNOUNCED = 2921148   # 공지에 적힌 ChEMBL 화합물 수 (배포 파일 행 수와 다름)
+# 채택한 기준은 계열 기준선(chemotype)이다. 버린 범용 기준(-4)을 집지 않도록 순서를 둔다.
+sol_cut = (like(sol_ctx, "chemotype", "cutoff") or like(sol_ctx, "family", "cutoff")
+           or like(sol_ctx, "median", "cutoff")
+           or like(sol_ctx, "cutoff", avoid=("neg4", "ge_neg4", "generic", "default")))
 
-stages = [
-    ("0", "ChEMBL 전체", CHEMBL_TOTAL, "공지 기재 화합물 수", "-"),
-    ("1", "약물유사성 선별 (Ro5 위반 ≤ 1)", dig(sol_ctx, "n_ro5_pass", "ro5_pass"),
-     "Lipinski 규칙", "RDKit 기술자"),
-    ("2", "골격 다양성 확보 (골격당 2개)", dig(sol_ctx, "n_scaffold_sampled", "scaffold_sampled"),
-     "Bemis-Murcko 골격", "RDKit"),
-    ("3", "활성 예측 상위 + 기지 화합물 제외", n_lib,
+# 02_screen.py 가 남긴 초반 깔때기를 그대로 이어 붙인다 (숫자를 다시 적지 않는다)
+EARLY = [
+    ("배포 파일 전체", "ChEMBL 배포 파일 전체", "교수님 배포 파일의 행 수", "experiment/counts.csv"),
+    ("Ro5 위반 ≤ 1", "약물유사성 선별 (Ro5 위반 ≤ 1)", "Lipinski 규칙, 구조 해석 실패·중복 제외 포함", "experiment/ro5_pass.csv"),
+    ("유사도 상위", "ABL1 저해제와 유사도 상위", "기지 활성 200개에 대한 Tanimoto 최댓값", "experiment/counts.csv"),
+    ("골격별 대표", "골격 다양성 확보 (골격당 2개)", "Bemis-Murcko 골격", "experiment/library_predictions_v2.csv"),
+]
+early_stages, early_src = [], EXP / "counts.csv"
+if early_src.exists():
+    seen = {}
+    with early_src.open(newline="", encoding="utf-8-sig") as f:
+        for row in csv.reader(f):
+            if len(row) >= 2 and row[1].strip().isdigit():
+                seen[row[0].strip()] = int(row[1])
+    for key, label, basis, src in EARLY:
+        hit = next((v for k, v in seen.items() if key in k), None)
+        if hit is not None:
+            early_stages.append((str(len(early_stages)), label, hit, basis, src))
+    if early_stages:
+        notes.append(f"초반 {len(early_stages)}단계는 experiment/counts.csv 에서 읽음")
+else:
+    missing.append("experiment/counts.csv (02_screen.py 산출)")
+
+stages = early_stages + [
+    (str(len(early_stages)), "활성 예측 상위 + 기지 화합물 제외", n_lib,
      "ABL1 pChEMBL 회귀 예측 상위", "library_top100_final.csv"),
-    ("4", f"수용해도 계열 기준선 (logS ≥ {num(sol_cut)})" if sol_cut else "수용해도 선별",
+    (str(len(early_stages) + 1),
+     f"수용해도 계열 기준선 (logS ≥ {num(sol_cut)})" if sol_cut is not None else "수용해도 선별",
      n_sol, "기지 ABL1 활성 화합물 중앙값을 기준선으로", "solubility.csv"),
-    ("5", "ADMET 위반 ≤ 1", n_adm, "DrugBank 승인약 백분위 90% 초과를 위반으로", "admet.csv"),
-    ("6", "도킹 성공", n_dock, "GNINA, 실패 0건", "docking/docking_results.csv"),
+    (str(len(early_stages) + 2), "ADMET 위반 ≤ 1", n_adm,
+     "DrugBank 승인약 백분위 90% 초과를 위반으로", "admet.csv"),
+    (str(len(early_stages) + 3), "도킹 성공", n_dock, "GNINA, 실패 0건",
+     "docking/docking_results.csv"),
 ]
 brics_stages = [
     ("B1", "BRICS 조각 재조합 생성", n_bri, "도킹 상위 구조를 분해·재조합", "generated/brics_candidates.csv"),
@@ -220,7 +244,7 @@ models = [
             ("평균 예측 대조군 MAE", like(sol_m, "mae", "mean") or like(sol_m, "mae", "baseline")),
             ("라벨 섞기 대조군 MAE", like(sol_m, "mae", "shuffl"))),
         "선정 이유": "범용 기준(logS ≥ -4)을 쓰면 승인약 이매티닙조차 탈락한다. "
-                 "기지 ABL1 활성 화합물의 중앙값을 계열 기준선으로 바꿔 적용했다.",
+                 f"기지 ABL1 활성 화합물의 중앙값(logS {num(sol_cut)})을 계열 기준선으로 바꿔 적용했다.",
     },
     {
         "역할": "③ ADMET",
@@ -286,6 +310,9 @@ with (OUT / "audit.csv").open("w", newline="", encoding="utf-8-sig") as f:
 
 # ---------------------------------------------------------------- 보고
 print()
+if early_stages:
+    diff = CHEMBL_ANNOUNCED - early_stages[0][2]
+    print(f"※ 공지 기재 {CHEMBL_ANNOUNCED:,}개 · 배포 파일 {early_stages[0][2]:,}행 (차이 {diff:,})")
 print(f"counts.csv        단계 {len(main_rows)}개")
 for r in main_rows:
     print(f"  {r['단계']:>2}  {r['내용'][:34]:<34} {r['남은 수']:>9,}  {r['통과율']:>6}")
@@ -297,7 +324,7 @@ print(f"models.csv        모델 {len(models)}개")
 print(f"audit.csv         파일 {len(audit)}개")
 
 checks = []
-checks.append(("counts 단계 4개 이상", len(main_rows) >= 4))
+checks.append(("counts 단계 6개 이상", len(main_rows) >= 6))
 vals = [r["남은 수"] for r in main_rows]
 checks.append(("깔때기가 단조 감소한다", all(vals[i] >= vals[i + 1] for i in range(len(vals) - 1))))
 checks.append(("models 5개 전부 성능칸이 비지 않음",
