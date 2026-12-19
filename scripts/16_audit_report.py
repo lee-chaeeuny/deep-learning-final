@@ -19,7 +19,7 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 def find_report(argv):
     if len(argv) > 1:
-        return Path(argv[1])
+        return Path(argv[1]).expanduser().resolve()
     cands = sorted(list(REP.glob("*.docx")) + list(REP.glob("*.pdf")),
                    key=lambda p: p.stat().st_mtime, reverse=True)
     return cands[0] if cands else None
@@ -85,7 +85,11 @@ def main():
         print("report/ 안에 docx 나 pdf 가 없습니다. 보고서를 먼저 생성하세요.")
         return 1
 
-    print(f"\n검사 대상 : {rp.relative_to(ROOT)}  ({rp.stat().st_size:,} 바이트)")
+    try:
+        shown = rp.relative_to(ROOT)
+    except ValueError:
+        shown = rp
+    print(f"\n검사 대상 : {shown}  ({rp.stat().st_size:,} 바이트)")
     pages, sizes = None, {}
     if rp.suffix.lower() == ".docx":
         body, sizes = docx_text_and_sizes(rp)

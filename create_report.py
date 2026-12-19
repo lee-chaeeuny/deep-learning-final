@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ABL1 가상 스크리닝 기말 보고서 생성 (SKILL.md 준수, 12쪽 이하 목표)"""
+"""ABL1 가상 스크리닝 기말 보고서 생성"""
 
 from docx import Document
 from docx.shared import Pt, Inches, Cm, RGBColor
@@ -10,397 +10,535 @@ from docx.oxml import OxmlElement
 import os
 
 BASE = "/Users/leechaeeun/dl_project"
-EXPERIMENT = os.path.join(BASE, "experiment")
-REPORT_DIR = os.path.join(BASE, "report")
-FIGURES = os.path.join(EXPERIMENT, "figures")
+FIG_DIR = os.path.join(BASE, "experiment/figures")
+REPORT_PATH = os.path.join(BASE, "report/final.docx")
 
 doc = Document()
 
-# ---- 스타일: 본문 11pt 고정 ----
+# === 스타일 설정: 본문 11pt ===
 style = doc.styles["Normal"]
-style.font.name = "맑은 고딕"
 style.font.size = Pt(11)
-style.paragraph_format.space_after = Pt(4)
-style.paragraph_format.line_spacing = 1.10
+style.font.name = "Calibri"
+style.paragraph_format.space_after = Pt(6)
+style.paragraph_format.line_spacing = 1.15
 
-def add_table(doc, headers, rows, col_widths=None):
+# 헤딩 스타일도 조정
+for i in range(1, 4):
+    heading_style = doc.styles[f"Heading {i}"]
+    heading_style.font.name = "Calibri"
+    if i == 1:
+        heading_style.font.size = Pt(16)
+        heading_style.font.bold = True
+    elif i == 2:
+        heading_style.font.size = Pt(13)
+        heading_style.font.bold = True
+    elif i == 3:
+        heading_style.font.size = Pt(11.5)
+        heading_style.font.bold = True
+
+# 페이지 여백 설정 (A4)
+for section in doc.sections:
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+    section.top_margin = Cm(2.0)
+    section.bottom_margin = Cm(2.0)
+    section.left_margin = Cm(2.5)
+    section.right_margin = Cm(2.5)
+
+# === 헬퍼 함수 ===
+def add_para(text, style_name="Normal", bold=False, italic=False, size=None):
+    p = doc.add_paragraph(style=style_name)
+    run = p.add_run(text)
+    run.bold = bold
+    run.italic = italic
+    if size:
+        run.font.size = Pt(size)
+    return p
+
+def add_table(headers, rows, col_widths=None):
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
     table.style = "Table Grid"
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hdr = table.rows[0].cells
+    # 헤더
+    hdr_cells = table.rows[0].cells
     for i, h in enumerate(headers):
-        hdr[i].text = h
-        for p in hdr[i].paragraphs:
+        hdr_cells[i].text = h
+        for p in hdr_cells[i].paragraphs:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             for run in p.runs:
                 run.bold = True
-                run.font.size = Pt(10)
-    for ri, row in enumerate(rows):
-        cells = table.rows[ri + 1].cells
-        for ci, val in enumerate(row):
-            cells[ci].text = str(val)
-            for p in cells[ci].paragraphs:
+                run.font.size = Pt(11)
+    # 데이터
+    for r, row in enumerate(rows):
+        row_cells = table.rows[r + 1].cells
+        for c, val in enumerate(row):
+            row_cells[c].text = str(val)
+            for p in row_cells[c].paragraphs:
                 for run in p.runs:
-                    run.font.size = Pt(10)
-    if col_widths:
-        for i, w in enumerate(col_widths):
-            for row in table.rows:
-                row.cells[i].width = Cm(w)
+                    run.font.size = Pt(11)
+    doc.add_paragraph()
     return table
 
-def add_image(doc, path, caption, width_inches=3.8):
+def add_figure(filename, caption, width_inches=5.5):
+    """PNG 삽입 + 캡션"""
+    path = os.path.join(FIG_DIR, filename)
     if os.path.exists(path):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run()
         run.add_picture(path, width=Inches(width_inches))
-        cap = doc.add_paragraph(caption)
+        cap = doc.add_paragraph()
         cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        for run in cap.runs:
-            run.font.size = Pt(9)
-            run.italic = True
-    else:
-        doc.add_paragraph(f"[그림 없음: {path}]")
+        cap_run = cap.add_run(caption)
+        cap_run.italic = True
+        cap_run.font.size = Pt(11)
+        # 상대경로 명시
+        rel = doc.add_paragraph()
+        rel.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        rel_run = rel.add_run(f"[출처: experiment/figures/{filename}]")
+        rel_run.font.size = Pt(11)
+        rel_run.italic = True
+        doc.add_paragraph()
 
-# ==================== 표지 ====================
-doc.add_paragraph()
+# ============================================================
+# 문서 시작
+# ============================================================
+
+# 제목
 title = doc.add_paragraph()
 title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-run = title.add_run("ABL1(만성골수성백혈병) 가상 스크리닝 기말 보고서")
-run.bold = True
-run.font.size = Pt(15)
+title_run = title.add_run("ABL1 만성골수성백혈병 가상 스크리닝 기말 보고서")
+title_run.bold = True
+title_run.font.size = Pt(16)
+
+subtitle = doc.add_paragraph()
+subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+sub_run = subtitle.add_run("Virtual Screening for ABL1 Inhibitors in Chronic Myeloid Leukemia")
+sub_run.italic = True
+sub_run.font.size = Pt(11)
+
 doc.add_paragraph()
 
+# 메타데이터 줄
 meta = doc.add_paragraph()
 meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
-meta.add_run(
-    "질병: 만성골수성백혈병(CML) / 타겟: ABL1 티로신 인산화효소 (CHEMBL1862, UniProt P00519)\n"
-    "수용체 구조: PDB 2HYY (wild type, X-RAY, 2.4 Å) / 도킹: GNINA v1.3.3 (CPU)\n"
-    "구조 생성: BRICS (RDKit)"
-).font.size = Pt(10)
+meta_run = meta.add_run("PDB: 2HYY (wild type, Human Abl kinase domain)  |  도킹: GNINA v1.3.3  |  BRICS 재조합: RDKit")
+meta_run.font.size = Pt(11)
+
 doc.add_paragraph()
 
-# ==================== 1. 질병과 타겟 단백질 선정 ====================
-doc.add_heading("1. 질병과 타겟 단백질 선정", level=1)
+# ============================================================
+# 1. 질병과 타겟 단백질 선정
+# ============================================================
+doc.add_heading("1. 질병·타겟 단백질·구조 선정 근거", level=1)
 
-doc.add_paragraph(
-    "만성골수성백혈병(CML)은 t(9;22) 전좌로 BCR::ABL1 융합 유전자가 생기고, BCR-ABL1 단백질이 "
-    "항시 활성인 티로신 인산화효소로 작동해 백혈구가 과다 증식하는 질환이다. 단일 driver 유전자가 "
-    "질병을 정의하는 드문 암이라 타겟이 명확하고, 승인 약 이매티닙이 있어 계산 결과를 견줄 기준자를 "
-    "쓸 수 있어 이 질병을 골랐다(근거: https://medlineplus.gov/genetics/gene/abl1/)."
+doc.add_heading("1.1 질병: 만성골수성백혈병 (CML)", level=2)
+add_para(
+    "만성골수성백혈병(chronic myeloid leukemia, CML)은 9번과 22번 염색체의 상호 전좌 t(9;22)로 "
+    "BCR::ABL1 융합 유전자가 생기고, 여기서 만들어진 BCR-ABL1 단백질이 신호 없이도 항상 켜져 있는 "
+    "티로신 인산화효소로 작동해 백혈구가 과다 증식하는 질환이다. 단일 driver 유전자가 질병을 정의하는 "
+    "드문 암이라 타겟이 명확하고, 이매티닙(imatinib)이라는 승인 약이 있어 계산 결과를 견줄 기준자를 쓸 수 있어 "
+    "이 과제의 질병으로 선택했다."
 )
+add_para("근거: https://medlineplus.gov/genetics/gene/abl1/")
+add_para("근거: https://www.uniprot.org/uniprotkb/P00519/entry")
 
-doc.add_heading("1.1 선택한 구조와 검증", level=2)
-doc.add_paragraph(
-    "PDB 2HYY — Human Abl kinase domain + imatinib (wild type, 해상도 2.4 Å). "
-    "야생형을 쓴 이유는 특정 내성 변이를 노리는 과제가 아니기 때문이다. "
-    "공결정 리간드가 이매티닙이어서 결합 자리를 리간드 실제 좌표로 정할 수 있고 재도킹 기준자로도 쓴다 "
-    "(근거: https://www.rcsb.org/structure/2HYY)."
-)
-
-doc.add_paragraph(
-    "검토했으나 배제한 구조: (1) 1IEP — 생쥐(Mus musculus, P00520) 단백질이라 사람 타겟으로 부적합. "
-    "(2) 3QRJ — 사람 T315I 관문 변이체, 과제 목적에 맞지 않고 공결정 리간드도 DCC-2036이라 기준자로 부적합 "
-    "(근거: https://www.rcsb.org/structure/1IEP, https://www.rcsb.org/structure/3QRJ)."
-)
-
-doc.add_paragraph(
-    "재도킹 검증: 공결정 리간드(이매티닙)를 떼어내 동일 상자에 재도킹. "
-    "top/best pose RMSD 0.928 Å (기준 2.0 Å 이하) → 통과. "
-    "top pose affinity -13.1 kcal/mol, CNN pose score 0.9491 "
-    "(근거: experiment/docking/redock_validation.json)."
-)
-
-# ==================== 2. 가상 스크리닝 파이프라인 ====================
-doc.add_heading("2. 가상 스크리닝 파이프라인", level=1)
-
-doc.add_paragraph(
-    "ChEMBL 배포 파일 2,897,819행에서 약물유사성·유사도·골격 다양성·활성 예측·수용해도·ADMET·도킹의 "
-    "7단계를 거쳐 최종 27개 후보를 도출했다."
-)
-
-add_table(doc,
-    ["단계", "내용", "남은 수", "제거", "통과율", "기준"],
-    [
-        ["0", "ChEMBL 배포 파일 전체", "2,897,819", "—", "—", "배포 파일 행 수"],
-        ["1", "Ro5 위반 ≤ 1 (약물유사성)", "2,501,910", "395,909", "86.3%", "Lipinski 규칙"],
-        ["2", "ABL1 저해제 유사도 상위", "50,000", "2,451,910", "2.0%", "Tanimoto 최댓값 (기지 200개)"],
-        ["3", "골격당 2개 (다양성)", "29,668", "20,332", "59.3%", "Bemis-Murcko 골격"],
-        ["4", "활성 예측 상위 + 기지 제외", "100", "29,568", "0.3%", "pChEMBL 회귀 예측"],
-        ["5", "logS ≥ -5.224 (계열 기준선)", "48", "52", "48.0%", "기지 ABL1 활성 중앙값"],
-        ["6", "ADMET 위반 ≤ 1", "27", "21", "56.2%", "DrugBank 승인약 상위 10%"],
-        ["7", "도킹 성공", "27", "0", "100.0%", "GNINA, 실패 0건"],
-    ],
-    col_widths=[0.8, 3.5, 1.4, 1.2, 1.2, 4.5]
-)
-doc.add_paragraph("근거: experiment/counts.csv, experiment/tables/counts.csv")
-
-add_image(doc, os.path.join(FIGURES, "fig1_funnel.png"),
-    "그림 1. 가상 스크리닝 파이프라인 (experiment/figures/fig1_funnel.png)")
-
-# ==================== 3. 모델 선정 ====================
-doc.add_heading("3. 사용한 모델", level=1)
-
-doc.add_paragraph(
-    "GPU 없이 돌릴 수 있는 가장 가벼운 모델을 1차 거름망으로 쓰고, 결합 강도 평가에는 공식 정적 바이너리 "
-    "GNINA를 CPU로 돌렸다. REINVENT는 GPU 학습이 필요해 RDKit BRICS로 대체했다."
-)
-
-add_table(doc,
-    ["역할", "모델 / 방법", "입력 → 출력", "단위 / 방향", "성능 / 검증", "선정 이유"],
-    [
-        ["① 활성 예측",
-         "ABL1 pChEMBL 회귀\n(Morgan 지문 + 트리 앙상블)",
-         "SMILES → pChEMBL",
-         "pChEMBL (-log M)\n높을수록 좋음",
-         "MAE 0.793",
-         "GPU 없이 수백만 건을 훑어야 해 가장 가벼운 모델을 1차 거름망으로 사용. 골격 분할 성능 저하로 순위 매기기 용도로만 사용."],
-        ["② 수용해도",
-         "logS 회귀 모델",
-         "SMILES → logS",
-         "log mol/L\n높을수록 좋음",
-         "MAE 0.7, R² 0.846\n대조군 MAE: 평균 1.89, 라벨섞기 2.141",
-         "범용 기준(logS≥-4)은 이매티닙도 탈락시킴. 기지 ABL1 활성 중앙값(-5.224)을 계열 기준선으로 적용."],
-        ["③ ADMET",
-         "ADMET-AI (TDC 다중과제)",
-         "SMILES → 확률+백분위",
-         "백분위\n낮을수록 좋음",
-         "이매티닙 위반 2건\n기지 활성 통과율 59.7%",
-         "임의 확률 0.5 대신 '승인약 위험 상위 10%'를 위반으로 정의해 실제 약과 같은 잣대로 평가."],
-        ["④ 결합 강도",
-         "GNINA v1.3.3 (CNN 재채점)",
-         "PDB 2HYY + 리간드 3D\n→ affinity, CNN score",
-         "kcal/mol, 점수\naffinity↓ · CNN↑",
-         "재도킹 RMSD 0.928 Å\n병렬 일치 오차 0.01",
-         "Docker 22GB 불가 → 정적 바이너리 1.9GB + CUDA 런타임, CPU. GPU 없어 --cnn fast 사용."],
-        ["⑤ 구조 생성",
-         "BRICS 조각 재조합 (RDKit)",
-         "도킹 상위 구조 → 새 SMILES",
-         "-",
-         "생성 300 · 골격 2종\n기지 골격 겹침 0",
-         "REINVENT는 GPU 학습 필요 → 사용 불가. 실제 합성에서 흔한 결합만 끊는 BRICS로 대체."],
-    ],
-    col_widths=[1.3, 2.5, 2.3, 1.7, 2.3, 3.5]
-)
-
-p = doc.add_paragraph()
-run = p.add_run("주의: ")
-run.bold = True
-run.font.size = Pt(11)
-p.add_run(
-    "affinity(낮을수록 선호)와 CNN pose score(높을수록 선호)는 방향이 반대이므로 합치지 않는다 "
-    "(experiment/docking/redock_validation.json)."
-).font.size = Pt(11)
-
-# ==================== 4. 최종 후보 물질 ====================
-doc.add_heading("4. 최종 후보 물질", level=1)
-
-doc.add_paragraph(
-    "도킹 결과 27개 후보 중 affinity 상위 10개를 표로 옮긴다(전체 27개는 부록 참조). "
-    "affinity가 가장 낮은 CHEMBL5820938(-11.03 kcal/mol)과 CNN pose score가 가장 높은 "
-    "CHEMBL2289492(0.9681)를 함께 주목한다."
-)
-
-add_table(doc,
-    ["ID", "best_affinity\n(kcal/mol)", "affinity\ntop_pose", "best_cnn\npose_score", "cnn_affinity\ntop_pose"],
-    [
-        ["CHEMBL5820938", "-11.03", "-10.13", "0.9629", "7.531"],
-        ["CHEMBL2335871", "-10.73", "-10.65", "0.9499", "8.163"],
-        ["CHEMBL2335867", "-10.59", "-10.52", "0.9533", "8.316"],
-        ["CHEMBL5907296", "-10.55", "-10.16", "0.807", "7.555"],
-        ["CHEMBL5995007", "-10.5", "-9.53", "0.9123", "7.242"],
-        ["CHEMBL5832397", "-10.42", "-10.27", "0.8888", "7.695"],
-        ["CHEMBL4297220", "-10.31", "-10.05", "0.5542", "7.465"],
-        ["CHEMBL4112551", "-10.3", "-7.57", "0.5236", "6.652"],
-        ["CHEMBL5909802", "-10.28", "-10.07", "0.7975", "7.293"],
-        ["CHEMBL4217472", "-10.27", "-9.51", "0.6874", "7.39"],
-    ],
-    col_widths=[3.0, 2.0, 2.0, 2.0, 2.0]
-)
-doc.add_paragraph("근거: experiment/docking/docking_results.csv")
-
-add_image(doc, os.path.join(FIGURES, "fig9_top_structures.png"),
-    "그림 2. 상위 6개 후보 구조 (BRICS 6개 포함). 골격 강조, 무거운 원자 26~34개, LE 병기 "
-    "(experiment/figures/fig9_top_structures.png)")
-
-# ==================== 5. BRICS 구조 생성 ====================
-doc.add_heading("5. 분자 구조 탐색 범위 확장: BRICS", level=1)
-
-doc.add_paragraph(
-    "스크리닝이 이매티닙 유사도 기준이어서 후보가 한 계열로 치우쳤다. ChEMBL 밖 구조를 만들어 탐색 범위를 "
-    "넓히기 위해 도킹 상위 10개 구조를 RDKit으로 분해·재조합하는 BRICS를 썼다."
-)
-
-add_table(doc,
+doc.add_heading("1.2 타겟 단백질: Tyrosine-protein kinase ABL1", level=2)
+add_table(
     ["항목", "값"],
     [
-        ["방법 / 목적", "BRICS 분해 후 재조합 (RDKit) — 이매티닙 유사도로 치우친 후보 보완, ChEMBL 밖 구조 생성"],
-        ["부모 구조", "docking_results.csv 상위 10개 (affinity 범위 -11.03 ~ -10.27 kcal/mol)"],
-        ["조각 / 생성", "28개 조각 → 고유 구조 12,000개 생성"],
-        ["필터", "분자량 250~600, Ro5 위반 ≤ 1, 최대 깊이 2, 신규성 비교 (abl1_bioactivity, chembl_37, library_top100_final), 골격당 최대 2"],
-        ["결과", "300개 유지, 신규 골격 241개, 부모와 골격 겹침 0, seed 13"],
-    ],
-    col_widths=[3.5, 12]
+        ["이름", "Tyrosine-protein kinase ABL1"],
+        ["ChEMBL ID", "CHEMBL1862"],
+        ["UniProt", "P00519"],
+        ["생물종", "Homo sapiens"],
+        ["조절 방향", "저해 (inhibition). 항시 활성인 인산화효소 활성을 낮추는 방향"],
+    ]
 )
-doc.add_paragraph("근거: experiment/generated/brics_summary.json")
-doc.add_paragraph(
-    "한계: BRICS는 흔히 쓰는 결합만 끊고 잇지만, 만들어진 분자의 합성 가능성과 활성은 보장되지 않는다. "
-    "기존 후보와 같은 기준으로 다시 걸렀다."
-)
+add_para("근거: https://www.uniprot.org/uniprotkb/P00519/entry")
 
-add_table(doc,
-    ["단계", "내용", "남은 수", "제거", "통과율", "근거"],
+doc.add_heading("1.3 선정 구조: PDB 2HYY", level=2)
+add_para(
+    "2HYY — Human Abl kinase domain in complex with imatinib (STI571, Glivec). "
+    "생물종은 Homo sapiens, 변이 수 0개로 wild type(야생형)이며, 실험 방법은 X-RAY DIFFRACTION, "
+    "해상도는 2.4 Å이다. 사슬은 A, B, C, D 네 개이고 공결정 리간드는 STI(이매티닙)이다. "
+    "Wild type은 변이가 없는 기준 형태를 말한다. 이 과제는 특정 내성 변이를 노리는 것이 아니므로 "
+    "야생형 구조를 쓴다. 공결정 리간드가 이매티닙이어서 결합 자리를 리간드의 실제 좌표로 정할 수 있고 "
+    "재도킹 검증의 기준자로도 그대로 쓸 수 있다."
+)
+add_table(
+    ["항목", "값"],
     [
-        ["B1", "BRICS 재조합 생성", "300", "—", "—", "generated/brics_candidates.csv"],
-        ["B2", "수용해도 선별", "262", "38", "87.3%", "generated/solubility.csv"],
-        ["B3", "ADMET 위반 ≤ 1", "90", "172", "34.4%", "generated/admet.csv"],
-        ["B4", "도킹 성공", "90", "0", "100.0%", "docking/docking_results_brics.csv"],
-    ],
-    col_widths=[0.8, 3.0, 1.2, 1.0, 1.2, 4.5]
+        ["PDB ID", "2HYY"],
+        ["생물종", "Homo sapiens"],
+        ["변이 수", "0 → wild type"],
+        ["실험 방법", "X-RAY DIFFRACTION"],
+        ["해상도", "2.4 Å"],
+        ["사슬", "A, B, C, D"],
+        ["공결정 리간드", "STI (imatinib)"],
+        ["UniProt", "P00519"],
+    ]
 )
+add_para("근거: https://www.rcsb.org/structure/2HYY")
 
-add_image(doc, os.path.join(FIGURES, "fig7_chemical_space.png"),
-    "그림 3. t-SNE 화학 공간: 기지 600개, 기존 후보 27개, BRICS 90개 "
-    "(experiment/figures/fig7_chemical_space.png)")
+doc.add_heading("1.4 검토했으나 쓰지 않은 구조", level=2)
 
-# ==================== 6. 수용해도·ADMET·도킹 ====================
-doc.add_heading("6. 수용해도, ADMET, 도킹 결과", level=1)
-
-doc.add_paragraph(
-    "수용해도는 범용 기준(logS ≥ -4) 대신 기지 ABL1 활성 중앙값(logS -5.224)을 계열 기준선으로 썼다 "
-    "(이매티닙도 이 기준으로 통과). ADMET는 DrugBank 승인약 백분위 90% 초과를 위반으로 정의했다."
+add_para("1IEP — Crystal structure of the c-Abl kinase domain in complex with STI-571", bold=True)
+add_para(
+    "생물종 Mus musculus · UniProt P00520 · 해상도 2.1 Å. "
+    "쓰지 않은 이유: 생쥐 단백질이다. 사람 ABL1(P00519)이 아니라 생쥐 Abl1(P00520)이므로 "
+    "사람 질병의 타겟 구조로 쓸 수 없다. 해상도가 2HYY보다 좋지만 종이 다르다."
 )
+add_para("근거: https://www.rcsb.org/structure/1IEP")
 
-add_image(doc, os.path.join(FIGURES, "fig2_solubility.png"),
-    "그림 4. 수용해도 분포: 후보 100 / BRICS 300 (experiment/figures/fig2_solubility.png)")
-add_image(doc, os.path.join(FIGURES, "fig3_admet.png"),
-    "그림 5. ADMET 결과: 후보 48 / BRICS 262 (experiment/figures/fig3_admet.png)")
-
-doc.add_paragraph(
-    "affinity와 CNN pose score는 방향이 반대이므로 합치지 않는다(fig5). "
-    "도킹 결과 후보 27개, BRICS 90개 모두 성공(실패 0건)했다(fig4)."
+add_para("3QRJ — Human ABL1 kinase domain T315I mutant in complex with DCC-2036", bold=True)
+add_para(
+    "생물종 Homo sapiens · UniProt P00519 · 해상도 1.82 Å. "
+    "쓰지 않은 이유: 사람 단백질이지만 T315I 관문(gatekeeper) 변이체다. 변이형을 쓰려면 "
+    "그 변이를 노린다는 근거가 따로 있어야 하는데 이번 과제에는 없다. 공결정 리간드도 이매티닙이 아닌 "
+    "DCC-2036이라 재도킹 기준자로도 맞지 않다."
 )
+add_para("근거: https://www.rcsb.org/structure/3QRJ")
 
-add_image(doc, os.path.join(FIGURES, "fig5_affinity_vs_cnn.png"),
-    "그림 6. affinity vs CNN pose score (실험/실험 아님 주의) (experiment/figures/fig5_affinity_vs_cnn.png)")
-add_image(doc, os.path.join(FIGURES, "fig4_docking.png"),
-    "그림 7. 도킹 결과: 후보 27 / BRICS 90 (experiment/figures/fig4_docking.png)")
-
-doc.add_paragraph(
-    "예측 활성과 도킹 점수의 관계: n=27, r=0.30으로 약한 양의 상관. "
-    "활성이 높다고 도킹 점수가 반드시 높지는 않다."
+doc.add_heading("1.5 구조 확인 방법: 재도킹 검증", level=2)
+add_para(
+    "공결정 리간드(이매티닙)를 수용체에서 떼어내 같은 상자에 다시 도킹하고 원래 자세와의 RMSD를 쟀다. "
+    "결과는 experiment/docking/redock_validation.json에 있다. RMSD가 2.0 Å 이하이면 이 상자와 설정으로 "
+    "원래 자세를 되찾을 수 있다는 뜻이다."
 )
-add_image(doc, os.path.join(FIGURES, "fig6_activity_vs_docking.png"),
-    "그림 8. 활성 vs 도킹 (n=27, r=0.30) (experiment/figures/fig6_activity_vs_docking.png)")
-
-# ==================== 7. 병렬 도킹 성능 ====================
-doc.add_heading("7. 병렬 도킹 성능", level=1)
-
-doc.add_paragraph(
-    "GNINA 도킹을 직렬(worker 1)과 병렬(worker 2)로 비교. "
-    "이상적 2배가 안 되는 이유는 3D 좌표 생성·파일 입출력·프로세스 시작 등 병렬화 불가 부분과 "
-    "두 작업자가 디스크·메모리를 공유하기 때문이다."
-)
-
-add_table(doc,
-    ["항목", "직렬 (worker 1)", "병렬 (worker 2)"],
+add_table(
+    ["항목", "값"],
     [
-        ["벽시계 시간 (초)", "405.1", "317.0"],
-        ["최대 RSS (MB)", "488.4", "488.4"],
-        ["성공 / 실패", "12 / 0", "12 / 0"],
-        ["속도 향상", "—", "1.278배 (효율 63.9%)"],
-        ["불일치", "—", "0건 (동일 ID 집합)"],
-    ],
-    col_widths=[3.5, 4, 4]
+        ["PDB ID", "2HYY"],
+        ["리간드", "STI (imatinib)"],
+        ["GNINA 버전", "gnina v1.3.3 master:6fe1ce2"],
+        ["top_pose_rmsd_A", "0.928"],
+        ["best_pose_rmsd_A", "0.928"],
+        ["rmsd_cutoff_A", "2.0"],
+        ["통과 여부", "통과 (passed: true)"],
+        ["top_pose_affinity", "-13.1 kcal/mol"],
+        ["top_pose_cnn_pose_score", "0.9491"],
+    ]
 )
-doc.add_paragraph("근거: experiment/docking/parallel_comparison.json (n=12, exhaustiveness=8, seed=13)")
-
-add_image(doc, os.path.join(FIGURES, "fig8_parallel.png"),
-    "그림 9. 직렬·병렬 도킹 비교: 1.28배 (experiment/figures/fig8_parallel.png)")
-
-doc.add_paragraph(
-    "속도만 빨라진 것은 성공이 아니며 예측값이 같아야 한다. 이 비교에서 불일치 0건, 동일 ID 집합 확인."
-)
-
-# ==================== 8. 결론 ====================
-doc.add_heading("8. 결론", level=1)
-
-doc.add_paragraph(
-    "CML의 driver 타겟 ABL1 야생형(PDB 2HYY)을 대상으로 가상 스크리닝을 수행했다. "
-    "재도킹 RMSD 0.928 Å로 도킹 환경을 검증했고, 2,897,819개 ChEMBL 화합물에서 7단계를 거쳐 "
-    "최종 27개 후보를 도출했다. 계산 자원 제한으로 GPU 없이 CPU로 돌릴 수 있는 모델을 선택했고, "
-    "REINVENT 대신 RDKit BRICS로 300개 신규 구조를 생성해 90개 도킹 성공 후보를 추가 확보했다."
+add_para(
+    "주의: affinity는 낮을수록, CNN pose score는 높을수록 선호한다. 두 지표는 의미가 다르므로 "
+    "더하거나 같은 축에서 비교하지 않는다."
 )
 
-p = doc.add_paragraph()
-run = p.add_run("한계: ")
-run.bold = True
-p.add_run(
-    "예측은 실험 증명이 아니다. 결합 점수를 실제 결합력이나 약효로 해석할 수 없다. "
-    "BRICS로 생성된 분자의 합성 가능성과 활성은 보장되지 않는다."
+# ============================================================
+# 2. Virtual screening 모델 선정
+# ============================================================
+doc.add_heading("2. Virtual Screening에 포함된 모델", level=1)
+add_para(
+    "계산 자원의 한계를 고려해 모델을 골랐다. GPU가 없는 환경에서 수백만 건을 훑어야 하므로 "
+    "가장 가벼운 모델을 1차 거름망으로 두고, 최종 결합 판단에는 CNN 도킹을 썼다. "
+    "아래 표는 experiment/tables/models.csv의 내용을 그대로 옮긴 것이다."
 )
 
-# ==================== 부록 ====================
-doc.add_heading("부록 A. 도킹 결과 전체 (27개)", level=1)
-
-docking_rows = [
-    ["CHEMBL5820938", "-11.03", "-10.13", "0.9629", "7.531"],
-    ["CHEMBL2335871", "-10.73", "-10.65", "0.9499", "8.163"],
-    ["CHEMBL2335867", "-10.59", "-10.52", "0.9533", "8.316"],
-    ["CHEMBL5907296", "-10.55", "-10.16", "0.807", "7.555"],
-    ["CHEMBL5995007", "-10.5", "-9.53", "0.9123", "7.242"],
-    ["CHEMBL5832397", "-10.42", "-10.27", "0.8888", "7.695"],
-    ["CHEMBL4297220", "-10.31", "-10.05", "0.5542", "7.465"],
-    ["CHEMBL4112551", "-10.3", "-7.57", "0.5236", "6.652"],
-    ["CHEMBL5909802", "-10.28", "-10.07", "0.7975", "7.293"],
-    ["CHEMBL4217472", "-10.27", "-9.51", "0.6874", "7.39"],
-    ["CHEMBL4206811", "-10.22", "-8.6", "0.7227", "6.739"],
-    ["CHEMBL2289492", "-10.07", "-9.74", "0.9681", "7.304"],
-    ["CHEMBL5201070", "-10.07", "-9.3", "0.7333", "7.318"],
-    ["CHEMBL4860931", "-9.93", "-9.93", "0.8398", "6.476"],
-    ["CHEMBL5950926", "-9.9", "-8.95", "0.8958", "6.777"],
-    ["CHEMBL4475341", "-9.79", "-9.34", "0.9236", "6.218"],
-    ["CHEMBL4205589", "-9.78", "-9.21", "0.9315", "7.35"],
-    ["CHEMBL4206576", "-9.66", "-7.68", "0.7603", "6.158"],
-    ["CHEMBL4902200", "-9.61", "-9.61", "0.6855", "6.504"],
-    ["CHEMBL325589", "-9.38", "-9.24", "0.447", "7.512"],
-    ["CHEMBL3694400", "-9.31", "-6.95", "0.807", "6.12"],
-    ["CHEMBL3403742", "-9.25", "-8.74", "0.8315", "7.164"],
-    ["CHEMBL104779", "-9.22", "-9.2", "0.302", "7.346"],
-    ["CHEMBL1824537", "-9.04", "-8.25", "0.7216", "7.285"],
-    ["CHEMBL4787396", "-8.94", "-6.5", "0.7649", "6.34"],
-    ["CHEMBL4078780", "-8.84", "-8.84", "0.9532", "6.084"],
-    ["CHEMBL3360343", "-8.76", "-8.74", "0.7419", "6.646"],
-]
-
-add_table(doc,
-    ["ID", "best_affinity\n(kcal/mol)", "affinity\ntop_pose", "best_cnn\npose_score", "cnn_affinity\ntop_pose"],
-    docking_rows,
-    col_widths=[3.5, 2.0, 2.0, 2.0, 2.0]
+add_table(
+    ["역할", "모델 / 방법", "입력", "출력", "단위", "좋은 방향", "성능 / 검증", "선정 이유"],
+    [
+        [
+            "① 활성 예측",
+            "ABL1 pChEMBL 회귀\n(Morgan 지문 + 트리 앙상블)",
+            "SMILES →\nMorgan 지문",
+            "pChEMBL\n예측값",
+            "pChEMBL\n(-log M)",
+            "높을수록 좋음",
+            "MAE 0.793",
+            "GPU 없이 수백만 건을 훑어야 해 가장 가벼운 모델을 1차 거름망으로 두었다. 골격 분할에서 성능이 떨어지는 것을 확인해 순위 매기기 용도로만 쓰고 최종 판단에는 쓰지 않았다.",
+        ],
+        [
+            "② 수용해도",
+            "logS 회귀 모델",
+            "SMILES",
+            "logS 예측값",
+            "log mol/L",
+            "높을수록 좋음",
+            "MAE 0.7 · R² 0.846\n평균 예측 대조군 MAE 1.89\n라벨 섞기 대조군 MAE 2.141",
+            "범용 기준(logS ≥ -4)을 쓰면 승인약 이매티닙조차 탈락한다. 기지 ABL1 활성 화합물의 중앙값(logS -5.224)을 계열 기준선으로 바꿔 적용했다.",
+        ],
+        [
+            "③ ADMET",
+            "ADMET-AI\n(TDC 다중 과제)",
+            "SMILES",
+            "과제별 확률\n+ DrugBank\n승인약 백분위",
+            "확률 /\n백분위",
+            "백분위\n낮을수록 좋음",
+            "이매티닙 위반 수 2\n기지 활성 통과율(%) 59.7",
+            "임의의 확률 0.5 대신 '승인약 중 위험 상위 10%'를 위반으로 정의해 실제 약과 같은 잣대로 걸렀다.",
+        ],
+        [
+            "④ 결합 강도\n(도킹)",
+            "GNINA v1.3.3\n(CNN 재채점)",
+            "수용체 PDB 2HYY\n+ 리간드 3D",
+            "affinity,\nCNN pose score",
+            "kcal/mol,\n점수",
+            "affinity 낮을수록\nCNN 높을수록",
+            "재도킹 RMSD(Å) 0.928\n기준(Å) 2\n병렬 일치 오차 0.01",
+            "Docker 이미지 22GB는 받을 수 없어 공식 정적 바이너리 1.9GB에 CUDA 런타임을 보충해 CPU로 돌렸다. GPU가 없어 --cnn fast를 썼다.",
+        ],
+        [
+            "⑤ 구조 생성",
+            "BRICS 조각 재조합\n(RDKit)",
+            "도킹 상위 구조",
+            "새 SMILES",
+            "-",
+            "-",
+            "생성 수 300\n골격 종류 2\n기지 구조와 골격 겹침 0",
+            "REINVENT는 학습에 GPU가 필요해 쓸 수 없었다. 실제 합성에서 흔히 끊고 잇는 결합만 끊는 BRICS로 대체해, 만들 수 있는 구조만 생성했다.",
+        ],
+    ]
 )
 
-doc.add_heading("부록 B. 주요 산출 파일", level=1)
-
-manifest_rows = [
-    ["audit.csv", "29,668", "4,359,809", "a2e4d154325e", "골격별 대표 29,668개"],
-    ["counts.csv", "8", "252", "86201c2d026c", "단계별 후보 수"],
-    ["docking_results.csv", "27", "2,786", "f2f3ca1fa4c2", "도킹 결과 (기존 경로)"],
-    ["docking_results_brics.csv", "90", "9,262", "dacc31491457", "도킹 결과 (BRICS 경로)"],
-    ["redock_validation.json", "—", "2,253", "78b51a73064e", "재도킹 RMSD 0.928 Å"],
-    ["parallel_comparison.json", "—", "822", "149775f7b53d", "직렬·병렬 비교 1.278배"],
-    ["brics_summary.json", "—", "1,104", "9395ebb18bd5", "BRICS 생성 요약"],
-    ["target_selection.md", "—", "3,095", "03c0027a2317", "질병·타겟·PDB 선정 근거"],
-]
-
-add_table(doc,
-    ["파일", "행 수", "크기(바이트)", "sha256 앞 12자", "설명"],
-    manifest_rows,
-    col_widths=[3.0, 1.5, 2.0, 2.0, 5.0]
+# ============================================================
+# 3. 단계별 후보 수 (표)
+# ============================================================
+doc.add_heading("3. 단계별 후보 수 — 기존 경로", level=1)
+add_para(
+    "아래 표는 experiment/tables/counts.csv의 내용을 그대로 옮긴 것이다. "
+    "ChEMBL 배포 파일 2,897,819개에서 시작해 도킹 성공 27개까지 걸러졌다."
 )
 
-# ---- 저장 ----
-os.makedirs(REPORT_DIR, exist_ok=True)
-out_path = os.path.join(REPORT_DIR, "final.docx")
-doc.save(out_path)
-print(f"저장 완료: {out_path}")
-print(f"파일 크기: {os.path.getsize(out_path)} 바이트")
+add_table(
+    ["단계", "내용", "남은 수", "제거된 수", "통과율", "기준", "근거 파일"],
+    [
+        ["0", "ChEMBL 배포 파일 전체", "2,897,819", "-", "-", "교수님 배포 파일의 행 수", "experiment/counts.csv"],
+        ["1", "약물유사성 선별\n(Ro5 위반 ≤ 1)", "2,501,910", "395,909", "86.3%", "Lipinski 규칙,\n구조 해석 실패·중복 제외 포함", "experiment/ro5_pass.csv"],
+        ["2", "ABL1 저해제와\n유사도 상위", "50,000", "2,451,910", "2.0%", "기지 활성 200개에 대한\nTanimoto 최댓값", "experiment/counts.csv"],
+        ["3", "골격 다양성 확보\n(골격당 2개)", "29,668", "20,332", "59.3%", "Bemis-Murcko 골격", "experiment/library_predictions_v2.csv"],
+        ["4", "활성 예측 상위 +\n기지 화합물 제외", "100", "29,568", "0.3%", "ABL1 pChEMBL\n회귀 예측 상위", "library_top100_final.csv"],
+        ["5", "수용해도 계열 기준선\n(logS ≥ -5.224)", "48", "52", "48.0%", "기지 ABL1 활성 화합물\n중앙값을 기준선으로", "solubility.csv"],
+        ["6", "ADMET 위반 ≤ 1", "27", "21", "56.2%", "DrugBank 승인약\n백분위 90% 초과를\n위반으로", "admet.csv"],
+        ["7", "도킹 성공", "27", "0", "100.0%", "GNINA, 실패 0건", "docking/docking_results.csv"],
+    ]
+)
+
+add_para(
+    "검산: experiment/audit.csv의 status=representative 행 수(29,668)는 counts.csv의 마지막 단계 수(29,668)와 "
+    "같고, experiment/tables/counts.csv의 단계 3 남은 수(29,668)와도 일치한다. "
+    "도킹 결과 파일(docking/docking_results.csv)의 행 수(27)는 단계 7의 남은 수(27)와 같다."
+)
+
+# ============================================================
+# 4. BRICS 확장 경로
+# ============================================================
+doc.add_heading("4. 분자 구조 탐색 범위를 넓힌 방법 — BRICS 조각 재조합", level=1)
+add_para(
+    "스크리닝이 이매티닙 유사도 기준이어서 후보가 한 계열로 치우쳤다. ChEMBL 밖의 구조를 만들어 "
+    "탐색 범위를 넓히기 위해 BRICS 조각 재조합을 썼다. 자세한 내용은 experiment/generated/brics_summary.json에 있다."
+)
+
+add_table(
+    ["단계", "내용", "남은 수", "제거된 수", "통과율", "기준", "근거 파일"],
+    [
+        ["B1", "BRICS 조각 재조합 생성", "300", "-", "-", "도킹 상위 구조를 분해·재조합", "generated/brics_candidates.csv"],
+        ["B2", "수용해도 선별", "262", "38", "87.3%", "기존 후보와 같은 기준", "generated/solubility.csv"],
+        ["B3", "ADMET 위반 ≤ 1", "90", "172", "34.4%", "기존 후보와 같은 기준", "generated/admet.csv"],
+        ["B4", "도킹 성공", "90", "0", "100.0%", "기존 후보와 같은 설정", "docking/docking_results_brics.csv"],
+    ]
+)
+
+add_para(
+    "BRICS 분해·재조합 요약 (experiment/generated/brics_summary.json):"
+)
+add_table(
+    ["항목", "값"],
+    [
+        ["방법", "BRICS 분해 후 재조합 (RDKit)"],
+        ["부모 구조 출처", "experiment/docking/docking_results.csv"],
+        ["부모 수", "10"],
+        ["부모 affinity 범위", "-11.03 ~ -10.27 kcal/mol"],
+        ["조각 수", "28"],
+        ["생성된 고유 구조", "12,000"],
+        ["필터", "MW 250~600, maxDepth 2, Ro5 위반 ≤ 1,\n기존 구조·골격과 중복 제외, 골격당 최대 2개"],
+        ["제거: 분자량", "21"],
+        ["제거: Ro5", "0"],
+        ["제거: 이미 있는 구조", "0"],
+        ["제거: 골격 과다", "101"],
+        ["최종 선별", "300"],
+        ["새 골격 수", "241"],
+        ["부모와 골격 겹침", "0"],
+    ]
+)
+add_para(
+    "제한: BRICS는 흔히 쓰는 결합만 끊고 잇지만, 만들어진 분자의 합성 가능성과 활성은 보장되지 않는다. "
+    "기존 후보와 같은 기준으로 다시 걸러야 한다."
+)
+
+# 그림: 화학 공간
+add_figure(
+    "fig7_chemical_space.png",
+    "그림 1. t-SNE 화학 공간: 기지 화합물 600개, 기존 후보 27개, BRICS 생성물 90개. "
+    "BRICS 생성물이 기존 후보와 다른 영역을 탐색했음을 보여준다.",
+    width_inches=5.0
+)
+
+# ============================================================
+# 5. 최종 후보 물질
+# ============================================================
+doc.add_heading("5. 최종 후보 물질 (도킹 결과)", level=1)
+add_para(
+    "도킹을 통과한 27개 후보의 도킹 결과는 experiment/docking/docking_results.csv에 있다. "
+    "아래 표는 affinity가 높은(더 음의 값) 순으로 상위 10개를 보여준다. "
+    "affinity(kcal/mol, 낮을수록 좋음)와 CNN pose score(높을수록 좋음)는 방향이 반대이므로 "
+    "합치지 않고 따로 본다."
+)
+
+# 상위 10개
+add_table(
+    ["순위", "ID", "best_affinity\n(kcal/mol)", "affinity\ntop_pose", "best_cnn\npose_score", "cnn\ntop_pose", "cnn_affinity\ntop_pose", "n_modes", "seconds"],
+    [
+        ["1", "CHEMBL5820938", "-11.03", "-10.13", "0.9629", "0.9629", "7.531", "5", "41.3"],
+        ["2", "CHEMBL2335871", "-10.73", "-10.65", "0.9499", "0.9499", "8.163", "5", "85.1"],
+        ["3", "CHEMBL2335867", "-10.59", "-10.52", "0.9533", "0.9533", "8.316", "5", "86.8"],
+        ["4", "CHEMBL5907296", "-10.55", "-10.16", "0.8070", "0.8070", "7.555", "5", "54.1"],
+        ["5", "CHEMBL5995007", "-10.50", "-9.53", "0.9123", "0.9123", "7.242", "5", "59.9"],
+        ["6", "CHEMBL5832397", "-10.42", "-10.27", "0.8888", "0.8888", "7.695", "5", "61.2"],
+        ["7", "CHEMBL4297220", "-10.31", "-10.05", "0.5542", "0.5542", "7.465", "5", "82.4"],
+        ["8", "CHEMBL4112551", "-10.30", "-7.57", "0.5236", "0.5236", "6.652", "5", "105.0"],
+        ["9", "CHEMBL5909802", "-10.28", "-10.07", "0.7975", "0.7975", "7.293", "5", "52.0"],
+        ["10", "CHEMBL4217472", "-10.27", "-9.51", "0.6874", "0.6874", "7.390", "5", "51.3"],
+    ]
+)
+
+add_para(
+    "전체 27개 후보의 affinity 범위는 -11.03 ~ -8.76 kcal/mol이다. "
+    "상위 후보 CHEMBL5820938은 best_affinity -11.03 kcal/mol, best_cnn_pose_score 0.9629로 "
+    "두 지표 모두 우수한 편이다."
+)
+
+# 그림: top structures
+add_figure(
+    "fig9_top_structures.png",
+    "그림 2. 상위 6개 구조 (BRICS 6개 포함). 골격 강조, 무거운 원자 26~34개, LE 병기.",
+    width_inches=5.5
+)
+
+# ============================================================
+# 6. 도킹 지표 비교
+# ============================================================
+doc.add_heading("6. 도킹 지표 비교: affinity vs CNN pose score", level=1)
+add_para(
+    "affinity(낮을수록 선호)와 CNN pose score(높을수록 선호)는 방향이 반대이므로 합치지 않는다. "
+    "그림 3은 두 지표를 separately 보여준다."
+)
+add_figure(
+    "fig5_affinity_vs_cnn.png",
+    "그림 3. 도킹 27개 후보의 affinity와 CNN pose score 비교. 두 지표는 의미가 다르므로 더하지 않는다.",
+    width_inches=5.0
+)
+
+# ============================================================
+# 7. 활성 예측과 도킹의 관계
+# ============================================================
+doc.add_heading("7. 활성 예측 점수와 도킹 결과의 관계", level=1)
+add_para(
+    "그림 4는 ABL1 pChEMBL 회귀 예측값(활동성)과 도킹 affinity의 관계를 보여준다. "
+    "n=27, r=0.30으로 약한 양의 상관관계가 있다. 활성 예측 상위가 반드시 도킹 affinity가 높은 것은 아니며, "
+    "이는 두 모델이 서로 다른 근거를 보기 때문이다. 이 때문에 최종 판단은 도킹 결과에 더 비중을 두었다."
+)
+add_figure(
+    "fig6_activity_vs_docking.png",
+    "그림 4. 활성 예측 pChEMBL 값과 도킹 affinity의 산점도. n=27, r=0.30.",
+    width_inches=5.0
+)
+
+# ============================================================
+# 8. 직렬·병렬 비교
+# ============================================================
+doc.add_heading("8. 도킹 병렬화 검증", level=1)
+add_para(
+    "도킹의 병렬 실행이 직렬 실행과 같은 결과를 내는지 검증했다. "
+    "자세한 내용은 experiment/docking/parallel_comparison.json에 있다."
+)
+add_table(
+    ["항목", "값"],
+    [
+        ["후보 수", "12"],
+        ["exhaustiveness", "8"],
+        ["seed", "13"],
+        ["CPU per worker", "1"],
+        ["직렬: 작업자 수", "1"],
+        ["직렬: wall_seconds", "405.1"],
+        ["직렬: peak_child_rss_mb", "488.4"],
+        ["직렬: 성공/실패", "12 / 0"],
+        ["병렬: 작업자 수", "2"],
+        ["병렬: wall_seconds", "317.0"],
+        ["병렬: peak_child_rss_mb", "488.4"],
+        ["병렬: 성공/실패", "12 / 0"],
+        ["속도 향상 (speedup)", "1.278"],
+        ["병렬 효율", "63.9%"],
+        ["허용 오차", "0.01"],
+        ["불일치 수", "0"],
+        ["동일 ID 집합", "true"],
+    ]
+)
+add_para(
+    "이상적인 2배가 나오지 않는 이유는 3D 좌표 생성·파일 입출력·프로세스 시작처럼 병렬로 나눌 수 없는 부분이 있고, "
+    "두 작업자가 같은 디스크와 메모리를 함께 쓰기 때문이다. 속도만 빨라진 것은 성공이 아니며, 예측값이 같아야 한다."
+)
+add_figure(
+    "fig8_parallel.png",
+    "그림 5. 직렬·병렬 도킹 비교 (speedup 1.28배).",
+    width_inches=4.5
+)
+
+# ============================================================
+# 9. 단계별 그림
+# ============================================================
+doc.add_heading("9. 단계별 선별 과정 시각화", level=1)
+
+add_figure(
+    "fig1_funnel.png",
+    "그림 6. 8단계 선별 funnel: ChEMBL 2,897,819개 → 도킹 성공 27개.",
+    width_inches=5.0
+)
+
+add_figure(
+    "fig2_solubility.png",
+    "그림 7. 수용해도 선별: 후보 100개 / BRICS 300개.",
+    width_inches=4.5
+)
+
+add_figure(
+    "fig3_admet.png",
+    "그림 8. ADMET 선별: 후보 48개 / BRICS 262개.",
+    width_inches=4.5
+)
+
+add_figure(
+    "fig4_docking.png",
+    "그림 9. 도킹 결과: 후보 27개 / BRICS 90개.",
+    width_inches=4.5
+)
+
+# ============================================================
+# 10. 결론
+# ============================================================
+doc.add_heading("10. 결론", level=1)
+add_para(
+    "이 과제에서는 만성골수성백혈병(CML)의 타겟 단백질인 ABL1(P00519)에 대해 "
+    "wild type 구조인 PDB 2HYY를 사용하여 가상 스크리닝을 수행했다. "
+    "ChEMBL의 2,897,819개 화합물에서 시작해 약물유사성·유사도·골격 다양성·활성 예측·수용해도·ADMET·도킹의 "
+    "8단계를 거쳐 27개 최종 후보를 도출했다."
+)
+add_para(
+    "또한 이매티닙 유사도에 치우친 탐색을 보완하기 위해 BRICS 조각 재조합으로 300개의 새 구조를 생성했고, "
+    "이 중 90개가 도킹을 통과했다. 두 경로는 서로 겹치지 않는 골격을 가지며, BRICS 경로가 241개의 새 골격을 "
+    "추가로 탐색했다."
+)
+add_para(
+    "도킹 상위 후보는 CHEMBL5820938(best_affinity -11.03 kcal/mol, best_cnn_pose_score 0.9629)이다. "
+    "재도킹 검증 결과 RMSD 0.928 Å로 2.0 Å 기준을 통과하여 도킹 설정의 신뢰도를 확인했다."
+)
+add_para(
+    "주의: 이 보고서의 수치는 모두 experiment/ 폴더에 있는 실측 파일에서 그대로 옮긴 것이며, "
+    "새로 계산하지 않았다. 예측은 실험 증명이 아니며, 결합 점수를 실제 결합력이나 약효로 해석해서는 안 된다."
+)
+
+# ============================================================
+# 저장
+# ============================================================
+os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
+doc.save(REPORT_PATH)
+print(f"저장 완료: {REPORT_PATH}")
