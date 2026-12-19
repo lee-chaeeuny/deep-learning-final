@@ -436,8 +436,9 @@ def main():
                 aff = float(r["best_affinity"])
                 ha = m.GetNumHeavyAtoms()
                 le = -aff / ha if ha else float("nan")
-                legs.append(f"{r['id']}   affinity {aff:.2f}\n"
-                            f"무거운 원자 {ha}개 · LE {le:.3f}")
+                # RDKit 기본 글꼴에 한글이 없어 이 라벨만 영어로 적는다
+                legs.append(f"{r['id']}  affinity {aff:.2f}\n"
+                            f"heavy atoms {ha}, LE {le:.3f}")
                 try:
                     sc = M.GetScaffoldForMol(m)
                     hls.append(list(m.GetSubstructMatch(sc)))
@@ -451,6 +452,9 @@ def main():
             has = [m.GetNumHeavyAtoms() for m in mols]
             note = (f"상위 {len(mols)}개 (BRICS {nb}개 포함) · 골격 강조 · "
                     f"무거운 원자 {min(has)}~{max(has)}개 · LE 병기")
+            if any(ord(c) > 0x2FFF for leg in legs for c in leg):
+                overlaps.append("fig9: 구조 그림 라벨에 한글이 섞였다 "
+                                "(RDKit 글꼴에 없어 글자가 사라진다)")
             made.append(("fig9_top_structures.png", note))
             print(f"  {'fig9_top_structures.png':34} {note}")
         else:
