@@ -1,0 +1,32 @@
+{
+  "train_file": "/Users/leechaeeun/Downloads/W13_학생실습_보고서예시포함/delaney-processed.csv",
+  "n_train_rows": 1128,
+  "n_used": 1128,
+  "n_scaffolds": 269,
+  "split": "Bemis-Murcko 골격 분할",
+  "n_fit": 1025,
+  "n_test": 103,
+  "scaffold_overlap": 0,
+  "mae": 0.7004,
+  "r2": 0.8464,
+  "mae_mean_baseline": 1.8901,
+  "mae_label_shuffled": 2.1406,
+  "cutoff_logS": -4.0,
+  "n_candidates": 300,
+  "n_pass": 75,
+  "n_fail_parse": 0,
+  "n_near_cutoff": 141,
+  "pred_min": -5.764,
+  "pred_max": -2.3176,
+  "pred_median": -4.556,
+  "model": "sklearn MLPRegressor(32,16) + StandardScaler, early_stopping, seed 13",
+  "features": [
+    "분자량",
+    "cLogP",
+    "HBD",
+    "HBA",
+    "TPSA",
+    "회전결합수"
+  ],
+  "unit": "logS = log10(mol/L), 클수록 잘 녹는다"
+}
