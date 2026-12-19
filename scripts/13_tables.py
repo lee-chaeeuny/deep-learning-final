@@ -4,7 +4,7 @@
 
   experiment/tables/counts.csv   단계별 후보 수 (깔때기)      <- 공지 필수 4번
   experiment/tables/models.csv   사용한 모델 한눈에 보기       <- 공지 필수 2번
-  experiment/tables/audit.csv    산출 파일 지문 (재현성 증거)
+  experiment/tables/file_manifest.csv  산출 파일 지문 (재현성 증거)
 
 없는 파일은 건너뛰고, 무엇이 없었는지 끝에 알려준다.
 숫자는 전부 실제 파일에서 읽는다. 손으로 적은 값은 '선정 이유' 글뿐이다.
@@ -293,7 +293,7 @@ FIELDS = ["역할", "모델 / 방법", "입력", "출력", "단위", "좋은 방
 with (OUT / "models.csv").open("w", newline="", encoding="utf-8-sig") as f:
     w = csv.DictWriter(f, fieldnames=FIELDS); w.writeheader(); w.writerows(models)
 
-# ---------------------------------------------------------------- audit.csv
+# ---------------------------------------------------------- file_manifest.csv
 audit = []
 for p in sorted(EXP.rglob("*")):
     if not p.is_file() or p.suffix.lower() not in (".csv", ".json", ".sdf", ".smi", ".md"):
@@ -304,7 +304,7 @@ for p in sorted(EXP.rglob("*")):
     n = rows(p) if p.suffix.lower() == ".csv" else ""
     audit.append({"파일": str(p.relative_to(EXP)), "행 수": n if n is not None else "",
                   "크기(바이트)": p.stat().st_size, "sha256 앞 12자": h})
-with (OUT / "audit.csv").open("w", newline="", encoding="utf-8-sig") as f:
+with (OUT / "file_manifest.csv").open("w", newline="", encoding="utf-8-sig") as f:
     w = csv.DictWriter(f, fieldnames=["파일", "행 수", "크기(바이트)", "sha256 앞 12자"])
     w.writeheader(); w.writerows(audit)
 
@@ -321,7 +321,7 @@ if brics_rows:
     for r in brics_rows:
         print(f"  {r['단계']:>2}  {r['내용'][:34]:<34} {r['남은 수']:>9,}  {r['통과율']:>6}")
 print(f"models.csv        모델 {len(models)}개")
-print(f"audit.csv         파일 {len(audit)}개")
+print(f"file_manifest.csv 파일 {len(audit)}개")
 
 checks = []
 checks.append(("counts 단계 6개 이상", len(main_rows) >= 6))
@@ -329,9 +329,9 @@ vals = [r["남은 수"] for r in main_rows]
 checks.append(("깔때기가 단조 감소한다", all(vals[i] >= vals[i + 1] for i in range(len(vals) - 1))))
 checks.append(("models 5개 전부 성능칸이 비지 않음",
                all(m["성능 / 검증"].strip() for m in models)))
-checks.append(("audit 파일 10개 이상", len(audit) >= 10))
+checks.append(("파일 지문 10개 이상", len(audit) >= 10))
 checks.append(("표 3개 모두 생성됨",
-               all((OUT / n).exists() for n in ("counts.csv", "models.csv", "audit.csv"))))
+               all((OUT / n).exists() for n in ("counts.csv", "models.csv", "file_manifest.csv"))))
 
 print("\n검산")
 bad = 0

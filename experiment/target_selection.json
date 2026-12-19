@@ -1,0 +1,64 @@
+{
+  "disease": {
+    "name": "만성골수성백혈병 (chronic myeloid leukemia, CML)",
+    "mechanism": "9번과 22번 염색체의 상호 전좌 t(9;22)로 BCR::ABL1 융합 유전자가 생기고, 여기서 만들어진 BCR-ABL1 단백질이 신호 없이도 항상 켜져 있는 티로신 인산화효소로 작동해 백혈구가 과다 증식한다.",
+    "why": "단일 driver 유전자가 질병을 정의하는 드문 암이라 타겟이 명확하고, 이매티닙이라는 승인 약이 있어 계산 결과를 견줄 기준자를 쓸 수 있다.",
+    "sources": [
+      "https://medlineplus.gov/genetics/gene/abl1/",
+      "https://www.uniprot.org/uniprotkb/P00519/entry"
+    ]
+  },
+  "target": {
+    "name": "Tyrosine-protein kinase ABL1",
+    "chembl_id": "CHEMBL1862",
+    "uniprot": "P00519",
+    "organism": "Homo sapiens",
+    "direction": "저해 (inhibition). 항시 활성인 인산화효소 활성을 낮추는 방향이다.",
+    "sources": [
+      "https://www.uniprot.org/uniprotkb/P00519/entry"
+    ]
+  },
+  "structure": {
+    "pdb_id": "2HYY",
+    "title": "Human Abl kinase domain in complex with imatinib (STI571, Glivec)",
+    "organism": "Homo sapiens",
+    "mutations": 0,
+    "wild_type": true,
+    "resolution_A": 2.4,
+    "method": "X-RAY DIFFRACTION",
+    "chains": "A, B, C, D",
+    "cocrystal_ligand": "STI (imatinib)",
+    "uniprot": "P00519",
+    "sources": [
+      "https://www.rcsb.org/structure/2HYY"
+    ]
+  },
+  "rejected": [
+    {
+      "pdb_id": "1IEP",
+      "title": "Crystal structure of the c-Abl kinase domain in complex with STI-571",
+      "organism": "Mus musculus",
+      "uniprot": "P00520",
+      "resolution_A": 2.1,
+      "reason": "생쥐 단백질이다. 사람 ABL1(P00519)이 아니라 생쥐 Abl1(P00520)이므로 사람 질병의 타겟 구조로 쓸 수 없다. 해상도가 2HYY보다 좋지만 종이 다르다.",
+      "sources": [
+        "https://www.rcsb.org/structure/1IEP"
+      ]
+    },
+    {
+      "pdb_id": "3QRJ",
+      "title": "Human ABL1 kinase domain T315I mutant in complex with DCC-2036",
+      "organism": "Homo sapiens",
+      "uniprot": "P00519",
+      "resolution_A": 1.82,
+      "reason": "사람 단백질이지만 T315I 관문(gatekeeper) 변이체다. 변이형을 쓰려면 그 변이를 노린다는 근거가 따로 있어야 하는데 이번 과제에는 없다. 공결정 리간드도 이매티닙이 아닌 DCC-2036이라 재도킹 기준자로도 맞지 않다.",
+      "sources": [
+        "https://www.rcsb.org/structure/3QRJ"
+      ]
+    }
+  ],
+  "validation": {
+    "method": "공결정 리간드(이매티닙)를 수용체에서 떼어내 같은 상자에 다시 도킹하고 원래 자세와의 RMSD를 쟀다 (교안 17장).",
+    "file": "experiment/docking/redock_validation.json"
+  }
+}
