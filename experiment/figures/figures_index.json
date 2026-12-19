@@ -1,0 +1,41 @@
+{
+  "made": [
+    {
+      "file": "fig1_funnel.png",
+      "note": "7단계"
+    },
+    {
+      "file": "fig2_solubility.png",
+      "note": "후보 100 / BRICS 300"
+    },
+    {
+      "file": "fig3_admet.png",
+      "note": "후보 48 / BRICS 262"
+    },
+    {
+      "file": "fig4_docking.png",
+      "note": "후보 27 / BRICS 90"
+    },
+    {
+      "file": "fig5_affinity_vs_cnn.png",
+      "note": "두 지표 비교"
+    },
+    {
+      "file": "fig6_activity_vs_docking.png",
+      "note": "n=27, r=0.30"
+    },
+    {
+      "file": "fig7_chemical_space.png",
+      "note": "t-SNE · 기지 600 / 후보 27 / BRICS 90"
+    },
+    {
+      "file": "fig8_parallel.png",
+      "note": "1.28배"
+    },
+    {
+      "file": "fig9_top_structures.png",
+      "note": "상위 6개 · 골격 강조"
+    }
+  ],
+  "skipped": []
+}

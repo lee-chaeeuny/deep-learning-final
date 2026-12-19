@@ -2,3 +2,4 @@
 B1,BRICS 조각 재조합 생성,300,,,도킹 상위 구조를 분해·재조합,generated/brics_candidates.csv
 B2,수용해도 선별,262,38,87.3%,기존 후보와 같은 기준,generated/solubility.csv
 B3,ADMET 위반 ≤ 1,90,172,34.4%,기존 후보와 같은 기준,generated/admet.csv
+B4,도킹 성공,90,0,100.0%,기존 후보와 같은 설정,docking/docking_results_brics.csv
